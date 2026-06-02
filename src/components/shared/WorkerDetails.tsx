@@ -36,6 +36,7 @@ const WorkerDetails: React.FC<WorkerDetailsProps> = ({
   onOpenChange,
   onWorkerUpdated,
   detailsLoading = false,
+  detailsError = null,
   title,
 }) => {
   const employeeId = getEmployeeId(worker);
@@ -81,6 +82,13 @@ const WorkerDetails: React.FC<WorkerDetailsProps> = ({
                   onWorkerUpdated={onWorkerUpdated}
                 />
               </Suspense>
+            </div>
+          ) : detailsError ? (
+            <div className="flex-1 flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
+              <p className="text-base font-medium text-slate-800">
+                Unable to load details
+              </p>
+              <p className="text-sm text-slate-500 max-w-md">{detailsError}</p>
             </div>
           ) : null}
 

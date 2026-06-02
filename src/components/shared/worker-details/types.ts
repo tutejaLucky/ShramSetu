@@ -13,4 +13,6 @@ export interface WorkerDetailsProps {
   onWorkerUpdated?: () => void;
   /** When true, show loading state inside the sheet (e.g. while fetching GET /worker/details/:key) */
   detailsLoading?: boolean;
+  /** Shown in the sheet when the details request failed or returned no employee */
+  detailsError?: string | null;
 }

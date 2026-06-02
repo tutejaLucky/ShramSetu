@@ -159,6 +159,83 @@ async function resolvePhotoToBase64(url: string): Promise<string | undefined> {
   }
 }
 
+const PDF_JPEG_QUALITY = 0.82;
+const PDF_CANVAS_SCALE = 1.5;
+const RESUME_PHOTO_MAX_WIDTH = 260;
+const RESUME_PHOTO_MAX_HEIGHT = 300;
+
+function compressDataUrl(
+  dataUrl: string,
+  maxWidth: number,
+  maxHeight: number,
+  quality = PDF_JPEG_QUALITY,
+): Promise<string> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      const ratio = Math.min(maxWidth / width, maxHeight / height, 1);
+      width = Math.round(width * ratio);
+      height = Math.round(height * ratio);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(dataUrl);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+function addCanvasToPdfPages(
+  pdf: import('jspdf').jsPDF,
+  canvas: HTMLCanvasElement,
+  pageWidth: number,
+  pageHeight: number,
+): void {
+  const pageHeightPx = Math.floor((canvas.width * pageHeight) / pageWidth);
+  let renderedHeight = 0;
+  let pageIndex = 0;
+
+  while (renderedHeight < canvas.height) {
+    if (pageIndex > 0) pdf.addPage();
+
+    const sliceHeight = Math.min(pageHeightPx, canvas.height - renderedHeight);
+    const sliceCanvas = document.createElement('canvas');
+    sliceCanvas.width = canvas.width;
+    sliceCanvas.height = sliceHeight;
+    const ctx = sliceCanvas.getContext('2d');
+    if (!ctx) break;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+    ctx.drawImage(
+      canvas,
+      0,
+      renderedHeight,
+      canvas.width,
+      sliceHeight,
+      0,
+      0,
+      canvas.width,
+      sliceHeight,
+    );
+
+    const imgData = sliceCanvas.toDataURL('image/jpeg', PDF_JPEG_QUALITY);
+    const imgHeightMm = (sliceHeight * pageWidth) / canvas.width;
+    pdf.addImage(imgData, 'JPEG', 0, 0, pageWidth, imgHeightMm);
+
+    renderedHeight += pageHeightPx;
+    pageIndex += 1;
+  }
+}
+
 function waitForImages(el: HTMLElement, timeoutMs = 3000): Promise<void> {
   const imgs = el.querySelectorAll('img');
   if (imgs.length === 0) return Promise.resolve();
@@ -222,6 +299,13 @@ export async function downloadWorkerResumePdf(
         ? ((await resolvePhotoToBase64(photoUrl)) ?? PLACEHOLDER_PHOTO_DATAURL)
         : (photoUrl ?? PLACEHOLDER_PHOTO_DATAURL);
   }
+  if (photoForPdf) {
+    photoForPdf = await compressDataUrl(
+      photoForPdf,
+      RESUME_PHOTO_MAX_WIDTH,
+      RESUME_PHOTO_MAX_HEIGHT,
+    );
+  }
   const { bodyContent, fullHtml } = buildWorkerResumeHtml(worker, photoForPdf);
 
   const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
@@ -249,7 +333,7 @@ export async function downloadWorkerResumePdf(
 
   try {
     const canvas = await html2canvas(el, {
-      scale: 2,
+      scale: PDF_CANVAS_SCALE,
       useCORS: true,
       allowTaint: false,
       logging: false,
@@ -258,24 +342,10 @@ export async function downloadWorkerResumePdf(
     });
     wrap.remove();
 
-    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
-    const imgData = canvas.toDataURL('image/png');
-    const imgWidth = pageWidth;
-    const imgHeight = (canvas.height * pageWidth) / canvas.width;
-    let heightLeft = imgHeight;
-    let position = 0;
-
-    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-    heightLeft -= pageHeight;
-
-    while (heightLeft > 0) {
-      position = -heightLeft;
-      pdf.addPage();
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
-    }
+    addCanvasToPdfPages(pdf, canvas, pageWidth, pageHeight);
 
     pdf.save(`Worker-Resume-${safeName}.pdf`);
   } catch (err) {

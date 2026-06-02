@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import type { AgGridReact as AgGridReactType } from 'ag-grid-react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -20,29 +20,44 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Copy } from 'lucide-react';
 import { isPlaceholderDisplayValue } from '@/lib/utils';
+import { useToast } from '@/components/ui/use-toast';
 import type { AppDispatch, RootState } from '@/store';
 import {
   fetchPendingCompanies,
+  fetchWorkerDetailsByKey,
   mergePendingCompanies,
 } from '@/features/admin/adminPageSlice';
+import { normalizeWorkerDetailsFromApi } from '@/lib/normalizeWorkerDetailsFromApi';
+import WorkerDetails from '@/components/shared/WorkerDetails';
 import Loading from '../reusable/Loading';
 
 type CompanyRow = {
   companyID: string;
   name: string;
+  userId?: string;
   email: string;
   mobile: string;
   website: string;
+  status?: string;
+  insertBy?: string;
+  insertDt?: string;
   activeStatus?: string;
 };
 
 const PendingCompanyList = () => {
+  const { toast } = useToast();
   const gridRef = useRef<AgGridReactType<CompanyRow>>(null);
   const [isMergeModalOpen, setIsMergeModalOpen] = useState(false);
   const [targetCompanyId, setTargetCompanyId] = useState<string>('');
   const [newCompany, setNewCompany] = useState('');
   const [selectedCount, setSelectedCount] = useState(0);
+  const [selectedUserKey, setSelectedUserKey] = useState<string | null>(null);
+  const [workerDetails, setWorkerDetails] = useState<Record<string, unknown> | null>(
+    null,
+  );
+  const [detailsLoading, setDetailsLoading] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
 
   const {
@@ -51,6 +66,97 @@ const PendingCompanyList = () => {
     companies,
     mergeCompanyLoading,
   } = useSelector((state: RootState) => state.adminPage);
+
+  const openUserDetails = useCallback((row: CompanyRow) => {
+    const key = row?.userId?.trim();
+    if (!key) return;
+    setSelectedUserKey(key);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedUserKey) {
+      setWorkerDetails(null);
+      return;
+    }
+    setWorkerDetails(null);
+    setDetailsLoading(true);
+    dispatch(fetchWorkerDetailsByKey(selectedUserKey))
+      .unwrap()
+      .then((data: any) => {
+        if (data?.success === false) {
+          setSelectedUserKey(null);
+          setWorkerDetails(null);
+          return;
+        }
+        setWorkerDetails(normalizeWorkerDetailsFromApi(data));
+      })
+      .catch(() => {
+        setSelectedUserKey(null);
+        setWorkerDetails(null);
+      })
+      .finally(() => {
+        setDetailsLoading(false);
+      });
+  }, [selectedUserKey, dispatch]);
+
+  const companyNameCellRenderer = useCallback(
+    (params: { data?: CompanyRow; value?: string }) => {
+      const name = params.value ?? params.data?.name ?? '';
+      const userId = params.data?.userId?.trim();
+
+      const handleCopy = async (event: React.MouseEvent) => {
+        event.stopPropagation();
+        if (!name) return;
+        try {
+          await navigator.clipboard.writeText(name);
+          toast({
+            title: 'Copied',
+            description: 'Company name copied to clipboard.',
+          });
+        } catch {
+          toast({
+            variant: 'destructive',
+            title: 'Copy failed',
+            description: 'Unable to copy company name.',
+          });
+        }
+      };
+
+      const nameContent = userId ? (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            if (params.data) openUserDetails(params.data);
+          }}
+          className="text-teal-500 hover:text-teal-600 hover:underline text-left cursor-pointer bg-transparent border-none p-0"
+          aria-label="View user details"
+        >
+          {name}
+        </button>
+      ) : (
+        <span>{name}</span>
+      );
+
+      return (
+        <div className="flex items-center gap-2">
+          {nameContent}
+          {name ? (
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="text-slate-500 hover:text-slate-800 shrink-0"
+              aria-label="Copy company name"
+              title="Copy company name"
+            >
+              <Copy className="h-4 w-4" />
+            </button>
+          ) : null}
+        </div>
+      );
+    },
+    [openUserDetails, toast],
+  );
 
   const defaultColDef = useMemo<ColDef>(
     () => ({
@@ -82,7 +188,12 @@ const PendingCompanyList = () => {
   sortable: false,
   filter: false,
 },
-      { headerName: 'Company Name', field: 'name' },
+      {
+        headerName: 'Company Name',
+        field: 'name',
+        cellRenderer: companyNameCellRenderer,
+        minWidth: 400,
+      },
       {
         headerName: 'Status',
         field: 'status',
@@ -105,7 +216,7 @@ const PendingCompanyList = () => {
       { headerName: 'Inserted By', field: 'insertBy' },
       { headerName: 'Inserted Date', field: 'insertDt' },
     ],
-    [],
+    [companyNameCellRenderer],
   );
 
   useEffect(() => {
@@ -181,6 +292,8 @@ const PendingCompanyList = () => {
           suppressRowClickSelection
           pagination
           suppressCellFocus
+          enableCellTextSelection
+          ensureDomOrder
           isRowSelectable={(node) => node.data?.status !== 'Approved'}
         />
       </div>
@@ -262,6 +375,32 @@ const PendingCompanyList = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {selectedUserKey && (
+        <WorkerDetails
+          showEdit
+          worker={workerDetails}
+          open={Boolean(selectedUserKey)}
+          onOpenChange={(open) => {
+            if (!open) {
+              setSelectedUserKey(null);
+              setWorkerDetails(null);
+            }
+          }}
+          onWorkerUpdated={() => {
+            if (selectedUserKey) {
+              dispatch(fetchWorkerDetailsByKey(selectedUserKey))
+                .unwrap()
+                .then((data: any) => {
+                  if (data?.success === false) return;
+                  setWorkerDetails(normalizeWorkerDetailsFromApi(data));
+                });
+            }
+          }}
+          detailsLoading={detailsLoading}
+          title="User Details"
+        />
+      )}
     </div>
   );
 };
