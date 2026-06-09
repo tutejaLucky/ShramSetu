@@ -1,4 +1,5 @@
 import { ColDef, ICellRendererParams } from 'ag-grid-community';
+import { Edit, Trash2 } from 'lucide-react';
 
 const statusCellRenderer = (params: ICellRendererParams) => {
   const status = params.value;
@@ -234,18 +235,22 @@ export const jobColumnDefs = (
       return (
         <div className="flex items-center gap-2 h-full">
           <button
+            type="button"
             onClick={() => onEdit?.(params.data)}
-            className="text-blue-600 hover:text-blue-800 font-medium text-sm px-2 py-1 rounded hover:bg-blue-50 transition-colors"
+            className="text-blue-600 hover:text-blue-800 cursor-pointer bg-transparent border-none p-1 rounded hover:bg-blue-50 transition-colors"
             aria-label="Edit Job"
+            title="Edit Job"
           >
-            Edit
+            <Edit size={18} />
           </button>
           <button
+            type="button"
             onClick={() => onDelete?.(params.data)}
-            className="text-red-600 hover:text-red-800 font-medium text-sm px-2 py-1 rounded hover:bg-red-50 transition-colors"
+            className="text-red-600 hover:text-red-800 cursor-pointer bg-transparent border-none p-1 rounded hover:bg-red-50 transition-colors"
             aria-label="Delete Job"
+            title="Delete Job"
           >
-            Delete
+            <Trash2 size={18} />
           </button>
         </div>
       );

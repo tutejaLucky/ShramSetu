@@ -100,6 +100,32 @@ const aadhaarOptionalSchema = z
       message:
         'Aadhaar must be exactly 12 digits and cannot be the disallowed test number',
     },
+  )
+  .refine(
+    (v) => {
+      const trimmed = (v ?? '').trim().replace(/\s/g, '');
+
+      // Allow empty value since field is optional
+      if (trimmed === '') return true;
+
+      // Reject repeated digits like 111111111111
+      return !/^(.)\1+$/.test(trimmed);
+    },
+    {
+      message: 'Aadhaar cannot contain the same digit repeated throughout',
+    },
+  )
+  .refine(
+    (v) => {
+      const trimmed = (v ?? '').trim().replace(/\s/g, '');
+
+      if (trimmed === '') return true;
+
+      return !['123456789012', '012345678901'].includes(trimmed);
+    },
+    {
+      message: 'Invalid Aadhaar number',
+    },
   );
 
 // ─── Form schemas ───────────────────────────────────────────────────────
@@ -257,31 +283,33 @@ export type UpdateCompanyFormData = z.infer<typeof updateCompanySchema>;
 export const addWorkerSchema = z
   .object({
     firstName: z
-         .string()
-    .trim()
-    .min(1, 'First name is required')
-    .max(50, 'First name is too long')
-    .regex(
-      /^[a-zA-Z\s]+$/,
-      'Invalid First name - only letters and spaces are allowed',
-    ),
-    middleName: z.string()
-    .trim()
-    .min(1, 'Middle name is required')
-    .max(50, 'Middle name is too long')
-    .regex(
-      /^[a-zA-Z\s]+$/,
-      'Invalid Middle name - only letters and spaces are allowed',
-    ).optional(),
+      .string()
+      .trim()
+      .min(1, 'First name is required')
+      .max(50, 'First name is too long')
+      .regex(
+        /^[a-zA-Z\s]+$/,
+        'Invalid First name - only letters and spaces are allowed',
+      ),
+    middleName: z
+      .string()
+      .trim()
+      .min(1, 'Middle name is required')
+      .max(50, 'Middle name is too long')
+      .regex(
+        /^[a-zA-Z\s]+$/,
+        'Invalid Middle name - only letters and spaces are allowed',
+      )
+      .optional(),
     lastName: z
-         .string()
-    .trim()
-    .min(1, 'Last name is required')
-    .max(50, 'Last name is too long')
-    .regex(
-      /^[a-zA-Z\s]+$/,
-      'Invalid Last name - only letters and spaces are allowed',
-    ),
+      .string()
+      .trim()
+      .min(1, 'Last name is required')
+      .max(50, 'Last name is too long')
+      .regex(
+        /^[a-zA-Z\s]+$/,
+        'Invalid Last name - only letters and spaces are allowed',
+      ),
     email: emailSchema,
     dob: z
       .any()
@@ -458,7 +486,6 @@ export const resetPasswordSchema = z
   });
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 
-
 /** Job form (Add/Edit) */
 export const jobFormSchema = z
   .object({
@@ -469,10 +496,7 @@ export const jobFormSchema = z
       .string()
       .min(1, 'Job title is required')
       .max(100, 'Job title is too long')
-      .regex(
-        /^[a-zA-Z\s]+$/,
-        'Job title can only contain letters and spaces',
-      ),
+      .regex(/^[a-zA-Z\s]+$/, 'Job title can only contain letters and spaces'),
     jobLocationUrl: z
       .string()
       .optional()
@@ -529,14 +553,15 @@ export const jobFormSchema = z
         message: 'Qualification cannot contain only numbers',
       }),
     jobDescription: z.string().optional(),
-    contactName: z.string()
-    .trim()
-    .min(2, 'Recruiter name is required')
-    .max(50, 'Recruiter Name is too long')
-    .regex(
-      /^[a-zA-Z\s]+$/,
-      'Invalid First name - only letters and spaces are allowed',
-    ),
+    contactName: z
+      .string()
+      .trim()
+      .min(2, 'Recruiter name is required')
+      .max(50, 'Recruiter Name is too long')
+      .regex(
+        /^[a-zA-Z\s]+$/,
+        'Invalid First name - only letters and spaces are allowed',
+      ),
     contactMobile: mobileSchema,
     facilities: z
       .array(
@@ -579,28 +604,32 @@ const gstRequiredSchema = z
 /** Contractor form (add / update) – all fields mandatory including contactName, contactMobile, gst, address */
 export const contractorSchema = z.object({
   name: z
-    .string()
-    .min(1, 'Contractor name is required')
-    .max(200, 'Name is too long')
-    .transform((s) => s.trim()),
+     .string()
+    .trim()
+    .min(2, 'Contractor Name is required')
+    .max(50, 'Contractor Name is too long')
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      'Invalid Contractor Name - only letters and spaces are allowed',
+    ),
   panNo: panSchema,
   email: emailSchema,
-  mobile: z
-    .string()
-    .min(1, 'Contractor mobile is required')
-    .regex(/^[0-9]{10}$/, 'Contractor mobile must be exactly 10 digits')
-    .transform((s) => s.trim()),
+  mobile:mobileSchema,
   contactMobile: mobileSchema,
   contactName: z
-    .string()
-    .min(1, 'Contact name is required')
-    .max(200, 'Name is too long')
-    .transform((s) => s.trim()),
+     .string()
+    .trim()
+    .min(2, 'Contact Name is required')
+    .max(50, 'Contact Name is too long')
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      'Invalid Contact Name - only letters and spaces are allowed',
+    ),
   gst: gstRequiredSchema,
   address: z
     .string()
     .min(1, 'Address is required')
-    .max(500, 'Address is too long')
+    .max(200, 'Address is too long')
     .transform((s) => s.trim()),
 });
 export type ContractorFormData = z.infer<typeof contractorSchema>;
@@ -621,6 +650,33 @@ export const addDesignationSchema = z.object({
     .transform((s) => s.trim()),
 });
 
+
+export const pushNotificationSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(3, 'Title must be at least 3 characters')
+    .max(100, 'Title cannot exceed 100 characters')
+    .refine((v) => /[a-zA-Z0-9]/.test(v), {
+      message: 'Title must contain letters or numbers',
+    })
+    .refine((v) => !/^\d+$/.test(v), {
+      message: 'Title cannot contain only numbers',
+    }),
+  message: z
+    .string()
+    .trim()
+    .min(10, 'Message must be at least 10 characters')
+    .max(300, 'Message cannot exceed 500 characters')
+    .refine((v) => /[a-zA-Z]/.test(v), {
+      message: 'Message must contain letters',
+    })
+    .refine((v) => !/^\d+$/.test(v), {
+      message: 'Message cannot contain only numbers',
+    }),
+});
+export type PushNotificationFormData = z.infer<typeof pushNotificationSchema>;
+
 /** Profile photo upload limits (JPEG/PNG only, single image, 4MB max). */
 export const PROFILE_IMAGE_MAX_SIZE = 4 * 1024 * 1024;
 export const PROFILE_IMAGE_ACCEPT = 'image/jpeg,image/png,.jpg,.jpeg,.png';
@@ -632,8 +688,7 @@ export function validateProfileImage(
 ): { success: true } | { success: false; message: string } {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
   const typeOk =
-    PROFILE_IMAGE_TYPES.has(file.type) ||
-    PROFILE_IMAGE_EXTENSIONS.has(ext);
+    PROFILE_IMAGE_TYPES.has(file.type) || PROFILE_IMAGE_EXTENSIONS.has(ext);
   if (!typeOk) {
     return {
       success: false,

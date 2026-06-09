@@ -14,18 +14,22 @@ import { Label } from '@/components/ui/label';
 import { inputStyle } from '@/style/CustomStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/store';
-import { addContractor, fetchContractors } from '@/features/admin/adminPageSlice';
+import {
+  addContractor,
+  fetchContractors,
+} from '@/features/admin/adminPageSlice';
 import { toast } from '@/components/ui/use-toast';
 import { CircularProgress } from '@mui/material';
 import { validateForm, contractorSchema } from '@/lib/validations';
-import { UserPlus } from 'lucide-react';
 import { FaSave } from 'react-icons/fa';
 import { APP_ROUTES } from '@/config/appRoutes';
 
 const AddContractor: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
-  const { addContractorLoading } = useSelector((state: RootState) => state.adminPage);
+  const { addContractorLoading } = useSelector(
+    (state: RootState) => state.adminPage,
+  );
   const [name, setName] = useState('');
   const [panNo, setPanNo] = useState('');
   const [mobile, setMobile] = useState('');
@@ -96,14 +100,13 @@ const AddContractor: React.FC = () => {
     <Card className="rounded-lg overflow-hidden p-0 m-4">
       <CardHeader>
         <CardTitle className="text-[20px] font-[650] text-slate-600 flex items-center gap-2">
-          <UserPlus className="h-5 w-5" />
-          Add Contractor
+          Create Contractor
         </CardTitle>
         <CardDescription>
-          Add a new contractor. All fields are mandatory: name, PAN, email, both mobiles with name for second mobile, GST and address.
+          Fill in the required details below to create a new contractor.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid grid-cols-2 gap-4">
+      <CardContent className="grid grid-cols-2 gap-4 max-h-[100vh-290px] overflow-y-auto min-h-[calc(100vh-290px)]">
         <div className="grid gap-2">
           <Label htmlFor="name">Contractor name *</Label>
           <Input
@@ -111,7 +114,7 @@ const AddContractor: React.FC = () => {
             className={inputStyle}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Contractor name"
+        
           />
         </div>
         <div className="grid gap-2">
@@ -120,8 +123,10 @@ const AddContractor: React.FC = () => {
             id="mobile"
             className={inputStyle}
             value={mobile}
-            onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
-            placeholder="10-digit mobile"
+            onChange={(e) =>
+              setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))
+            }
+       
           />
         </div>
         <div className="grid gap-2">
@@ -131,7 +136,7 @@ const AddContractor: React.FC = () => {
             className={inputStyle}
             value={contactName}
             onChange={(e) => setContactName(e.target.value)}
-            placeholder="Contact name"
+         
           />
         </div>
         <div className="grid gap-2">
@@ -140,12 +145,14 @@ const AddContractor: React.FC = () => {
             id="contactMobile"
             className={inputStyle}
             value={contactMobile}
-            onChange={(e) => setContactMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
-            placeholder="10-digit contact mobile"
+            onChange={(e) =>
+              setContactMobile(e.target.value.replace(/\D/g, '').slice(0, 10))
+            }
+        
           />
         </div>
 
-             <div className="grid gap-2">
+        <div className="grid gap-2">
           <Label htmlFor="panNo">PAN No *</Label>
           <Input
             id="panNo"
@@ -185,7 +192,6 @@ const AddContractor: React.FC = () => {
             className={inputStyle}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-           
           />
         </div>
       </CardContent>

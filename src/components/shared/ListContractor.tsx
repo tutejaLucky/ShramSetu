@@ -6,7 +6,7 @@ import {
   fetchContractors,
   type Contractor,
 } from '@/features/admin/adminPageSlice';
-import { ColDef } from 'ag-grid-community';
+import { ColDef, ICellRendererParams } from 'ag-grid-community';
 import Loading from '@/components/reusable/Loading';
 import {
   Sheet,
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/sheet';
 import UpdateContractorForm from '@/components/shared/UpdateContractorForm';
 import { toProperCaseName } from '@/lib/utils';
+import { Edit } from 'lucide-react';
 
 const ListContractor: React.FC = () => {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -54,17 +55,33 @@ const ListContractor: React.FC = () => {
     setSelectedContractor(null);
   };
 
+  const statusCellRenderer = (params: ICellRendererParams) => {
+    const status = params.value as string | undefined;
+    if (status === 'A') {
+      return (
+        <span className="font-medium text-green-600">Active</span>
+      );
+    }
+    if (status === 'INA') {
+      return (
+        <span className="font-medium text-red-600">Inactive</span>
+      );
+    }
+    return <span className="text-muted-foreground">{status ?? '—'}</span>;
+  };
+
   const actionCellRenderer = (params: any) => {
     const row = params.data as Contractor;
     return (
-      <div className="flex gap-2">
+      <div className="flex items-center h-full">
         <button
           type="button"
           onClick={() => handleEditClick(row)}
-          className="text-teal-500 hover:text-teal-600 hover:underline cursor-pointer bg-transparent border-none text-left"
+          className="text-teal-500 hover:text-teal-600 cursor-pointer bg-transparent border-none p-1 rounded hover:bg-teal-50 transition-colors"
           aria-label="Edit contractor"
+          title="Edit contractor"
         >
-          Edit
+          <Edit size={18} />
         </button>
       </div>
     );
@@ -76,6 +93,7 @@ const ListContractor: React.FC = () => {
       field: 'text',
       flex: 1,
       valueGetter: 'node.rowIndex + 1',
+      minWidth: 90,
     },
     {
       headerName: 'Contractor Name',
@@ -112,12 +130,7 @@ const ListContractor: React.FC = () => {
       field: 'activeStatus',
       flex: 1,
       minWidth: 200,
-      valueFormatter: (p) =>
-        p.value === 'A'
-          ? 'Active'
-          : p.value === 'INA'
-            ? 'Inactive'
-            : (p.value ?? '—'),
+      cellRenderer: statusCellRenderer,
     },
     {
       headerName: 'Actions',
@@ -149,7 +162,7 @@ const ListContractor: React.FC = () => {
           className="w-full sm:max-w-xl overflow-y-auto"
         >
           <SheetHeader>
-            <SheetTitle>Update contractor</SheetTitle>
+            <SheetTitle>Update Contractor</SheetTitle>
           </SheetHeader>
           {selectedContractor && (
             <UpdateContractorForm

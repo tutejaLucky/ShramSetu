@@ -272,18 +272,18 @@ const AddWorker = () => {
                       <DatePicker
                         onChange={onChange}
                         className={`${inputStyle} input2 focus:ring-0 w-[100%]`}
-                        format="YYYY/MM/DD"
- disabledDate={disabledDate}
+                        format="DD/MM/YYYY"
+                        disabledDate={disabledDate}
                       />
                     </Popover>
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-[20px] mt-4">
                   <LabeledField
-                    label="Phone"
+                    label="Mobile Number"
                     type="text"
                     inputMode="numeric"
-                    maxLength={15}
+                    maxLength={10}
                     required
                     value={empMobile}
                     onChange={(e) =>
