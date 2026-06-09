@@ -184,7 +184,8 @@ export function CompanyInfoContent({ companyId, embedded,  }: CompanyInfoContent
           />
         </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 px-4 gap-x-8 gap-y-5">
+   <div className="flex-1 overflow-y-auto">
+       <div className="grid grid-cols-1 lg:grid-cols-2 px-4 gap-x-8 gap-y-5">
         <DetailField label="Email" value={details?.[0]?.email} />
         <DetailField label="Contact number" value={details?.[0]?.mobile} />
         <DetailField label="Contact name" value={details?.[0]?.contactName} />
@@ -219,11 +220,12 @@ export function CompanyInfoContent({ companyId, embedded,  }: CompanyInfoContent
           }
         />
       </div>
+          <div className="h-[2px] bg-muted my-4" />
 
       {/* Branches section – same layout as Update Company with Edit per branch */}
       {branches && branches.length > 0 && (
         <div className="px-4 space-y-4">
-          <div className="h-[2px] bg-muted" />
+      
           <h3 className="text-base font-semibold text-slate-800 flex items-center gap-2">
             <Building2 className="h-4 w-4" />
             Branches
@@ -232,7 +234,7 @@ export function CompanyInfoContent({ companyId, embedded,  }: CompanyInfoContent
             {branches.map((branch: any) => (
               <div
                 key={branch.branchID}
-                className="rounded-lg border border-slate-200 bg-white p-6"
+                className=" bg-white p-0"
               >
                 <div className="flex justify-between items-center border-b-2 border-b-muted mb-4">
                   <div className="flex gap-2 items-center">
@@ -292,6 +294,7 @@ export function CompanyInfoContent({ companyId, embedded,  }: CompanyInfoContent
           </div>
         </div>
       )}
+   </div>
 
       <div className="h-[2px] bg-muted" />
     </div>
@@ -326,7 +329,7 @@ const DropDown = (props: PropTypes) => {
         >
           <div className="flex  items-center gap-1">
             <User size={18} className="text-muted-foreground" />
-            Add As Client
+            Add Client
           </div>
         </DropdownMenuItem>
         <DropdownMenuSeparator />

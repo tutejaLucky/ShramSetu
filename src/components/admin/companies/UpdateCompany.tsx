@@ -85,6 +85,7 @@ const UpdateCompany = (props: any) => {
       toast({
         variant: 'destructive',
         title: 'Error',
+
         description: validation.message,
       });
       return;
@@ -106,7 +107,7 @@ const UpdateCompany = (props: any) => {
       if (res?.success === false) {
         toast({
           variant: 'destructive',
-          title: 'Error',
+          title: 'Response Error',
           description: res?.message ?? 'Update failed',
         });
         return;
@@ -114,7 +115,8 @@ const UpdateCompany = (props: any) => {
       
    
       toast({
-        title: 'Success!!',
+        title: 'Company Updated',
+       
         description: res?.message ?? 'Company and branch name updated.',
       });
       const cid = companyInfo?.[0]?.companyID;

@@ -65,7 +65,7 @@ const Login: React.FC = () => {
         } else {
           navigate(CLIENT_FIRST_PATH);
         }
-        toast({ title: 'Success!!', description: response.payload.message });
+        toast({ title: 'Access Granted!!', description: response.payload.message });
       }
     });
   };
@@ -77,7 +77,7 @@ const Login: React.FC = () => {
           <CardHeader>
             <CardTitle className="text-2xl text-slate-600">Login your account</CardTitle>
             <CardDescription>
-              Enter your email below to login to your account
+              Enter the details below to login to your account
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -97,10 +97,11 @@ const Login: React.FC = () => {
                 </Select>
               </div>
               <LabeledField
-                label="E-Mail / Phone Number"
+                label="E-Mail / Mobile Number"
                 id="email"
                 type="text"
                 required
+                maxLength= {50}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />

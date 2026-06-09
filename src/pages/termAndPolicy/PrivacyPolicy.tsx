@@ -961,7 +961,7 @@ const PrivacyPolicy = () => {
                   <div className="h-8 border-b border-neutral-300"></div>
                 </div>
                 <div>
-                  <p className="font-medium mb-1">Phone Number:</p>
+                  <p className="font-medium mb-1">Contact Number:</p>
                   <div className="h-8 border-b border-neutral-300"></div>
                 </div>
                 <div>

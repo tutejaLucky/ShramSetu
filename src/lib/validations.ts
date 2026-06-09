@@ -8,13 +8,16 @@ const emailSchema = z
 
 const mobileSchema = z
   .string()
-  .min(1, 'Phone number is required')
-  .regex(/^[6-9]\d{9}$|^\+?[\d\s-]{10,15}$/, 'Please enter a valid 10-digit mobile number');
+  .nonempty('Mobile number is required')
+  .regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number');
 
 const panSchema = z
   .string()
   .min(1, 'PAN number is required')
-  .regex(/^[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}$/, 'PAN must be 5 letters, 4 digits, 1 letter (e.g. ABCDE1234F)');
+  .regex(
+    /^[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}$/,
+    'PAN must be 5 letters, 4 digits, 1 letter (e.g. ABCDE1234F)',
+  );
 
 const websiteSchema = z
   .string()
@@ -27,17 +30,26 @@ const passwordSchema = z
   .max(32, 'Password must be at most 32 characters')
   .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
   .regex(/\d/, 'Password must contain at least one number')
-  .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character');
+  .regex(
+    /[^A-Za-z0-9]/,
+    'Password must contain at least one special character',
+  );
 
-const pinCodeSchema = z
-  .string()
-  .regex(/^\d{6}$/, 'Pin code must be 6 digits');
+const pinCodeSchema = z.string().regex(/^\d{6}$/, 'Pin code must be 6 digits');
 
 /** Indian GSTIN: 2 digits (state) + 5 letters + 4 digits + 1 letter (PAN) + 3 alphanumeric (entity + Z/digit + check digit) = 15 chars */
 const optionalGstSchema = z
   .string()
   .optional()
-  .refine((v) => v == null || v === '' || /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9][A-Z0-9][A-Z0-9]$/i.test(String(v).trim()), 'Invalid GST format');
+  .refine(
+    (v) =>
+      v == null ||
+      v === '' ||
+      /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9][A-Z0-9][A-Z0-9]$/i.test(
+        String(v).trim(),
+      ),
+    'Invalid GST format',
+  );
 
 /**
  * Validates Indian PAN (Permanent Account Number).
@@ -55,7 +67,9 @@ export function isValidPan(pan: string | undefined | null): boolean {
  * Validates Aadhaar number: exactly 12 digits, only digits, and not the disallowed test number.
  * Use everywhere Aadhaar is accepted or validated.
  */
-export function isValidAadhaar(aadhaarNumber: string | undefined | null): boolean {
+export function isValidAadhaar(
+  aadhaarNumber: string | undefined | null,
+): boolean {
   if (aadhaarNumber == null) return false;
   const reg = /^\d+$/;
   const disallowedAadhaar = '123412341234';
@@ -82,7 +96,10 @@ const aadhaarOptionalSchema = z
       const trimmed = (v ?? '').trim().replace(/\s/g, '');
       return trimmed === '' || isValidAadhaar(v ?? '');
     },
-    { message: 'Aadhaar must be exactly 12 digits and cannot be the disallowed test number' },
+    {
+      message:
+        'Aadhaar must be exactly 12 digits and cannot be the disallowed test number',
+    },
   );
 
 // ─── Form schemas ───────────────────────────────────────────────────────
@@ -94,8 +111,12 @@ const hsnArrayOptionalSchema = z
   .refine(
     (arr) => {
       if (!arr || arr.length === 0) return true;
-      const nonEmpty = arr.map((s) => s.trim().replace(/\s/g, '')).filter(Boolean);
-      return nonEmpty.every((d) => /^\d+$/.test(d) && [2, 4, 6, 8].includes(d.length));
+      const nonEmpty = arr
+        .map((s) => s.trim().replace(/\s/g, ''))
+        .filter(Boolean);
+      return nonEmpty.every(
+        (d) => /^\d+$/.test(d) && [2, 4, 6, 8].includes(d.length),
+      );
     },
     { message: 'Each HSN must be 2, 4, 6 or 8 digits' },
   );
@@ -108,18 +129,66 @@ const sscArrayOptionalSchema = z
     (arr) => {
       if (!arr || arr.length === 0) return true;
       const nonEmpty = arr.map((s) => s.trim()).filter(Boolean);
-      return nonEmpty.every((s) => s.length <= 20 && /^[A-Za-z0-9\/\-]+$/.test(s));
+      return nonEmpty.every(
+        (s) => s.length <= 20 && /^[A-Za-z0-9\/\-]+$/.test(s),
+      );
     },
-    { message: 'Each SSC must be at most 20 characters (letters, numbers, / and -)' },
+    {
+      message:
+        'Each SSC must be at most 20 characters (letters, numbers, / and -)',
+    },
   );
 
 /** Add Company form */
 export const addCompanySchema = z.object({
-  name: z.string().min(1, 'Company name is required').max(200, 'Company name is too long'),
-  brandName: z.string().max(200, 'Brand name is too long').optional(),
-  branchName: z.string().max(200, 'Branch name is too long').optional(),
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Company name must be at least 2 characters')
+    .max(100, 'Company name cannot exceed 30 characters')
+    .regex(/^[a-zA-Z0-9\s&.,'-]+$/, 'Invalid company name')
+    .refine((v) => !/^\d+$/.test(v), {
+      message: 'Company name cannot contain only numbers',
+    })
+    .refine((v) => /^[a-zA-Z0-9]/.test(v), {
+      message: 'Company name must start with a letter or number',
+    }),
+  brandName: z
+    .string()
+    .trim()
+    .min(1, 'Brand name is required')
+    .min(2, 'Brand name must be at least 2 characters')
+    .max(30, 'Brand name cannot exceed 100 characters')
+    .regex(/^[a-zA-Z0-9]/, {
+      message: 'Brand name must start with a letter or number',
+    })
+    .regex(/^[a-zA-Z0-9\s&.,'!()-]+$/, {
+      message: 'Brand name contains unsupported characters',
+    })
+    .refine((v) => !/\s{2,}/.test(v), {
+      message: 'Multiple consecutive spaces are not allowed',
+    })
+    .refine((v) => /[a-zA-Z]/.test(v), {
+      message: 'Brand name must contain at least one letter',
+    })
+    .refine((v) => !/^\d+$/.test(v), {
+      message: 'Brand name cannot contain only numbers',
+    })
+    .refine((v) => !/[<>]/.test(v), {
+      message: 'Invalid characters in brand name',
+    })
+    .optional(),
   email: emailSchema,
   mobile: mobileSchema,
+  contactName: z
+    .string()
+    .trim()
+    .min(2, 'Contact name is required')
+    .max(50, 'Name is too long')
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      'Invalid contact name - only letters and spaces are allowed',
+    ),
   panNo: panSchema,
   website: websiteSchema,
   hsn: hsnArrayOptionalSchema,
@@ -129,11 +198,54 @@ export type AddCompanyFormData = z.infer<typeof addCompanySchema>;
 
 /** Update Company form */
 export const updateCompanySchema = z.object({
-  name: z.string().min(1, 'Company name is required').max(200, 'Company name is too long'),
-  branchName: z.string().max(200, 'Branch name is too long').optional(),
-  brandName: z.string().max(200, 'Brand name is too long').optional(),
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Company name must be at least 2 characters')
+    .max(100, 'Company name cannot exceed 100 characters')
+    .regex(/^[a-zA-Z0-9\s&.,'-]+$/, 'Invalid company name')
+    .refine((v) => !/^\d+$/.test(v), {
+      message: 'Company name cannot contain only numbers',
+    })
+    .refine((v) => /^[a-zA-Z0-9]/.test(v), {
+      message: 'Company name must start with a letter or number',
+    }),
+  brandName: z
+    .string()
+    .trim()
+    .min(1, 'Brand name is required')
+    .min(2, 'Brand name must be at least 2 characters')
+    .max(30, 'Brand name cannot exceed 30 characters')
+    .regex(/^[a-zA-Z0-9]/, {
+      message: 'Brand name must start with a letter or number',
+    })
+    .regex(/^[a-zA-Z0-9\s&.,'!()-]+$/, {
+      message: 'Brand name contains unsupported characters',
+    })
+    .refine((v) => !/\s{2,}/.test(v), {
+      message: 'Multiple consecutive spaces are not allowed',
+    })
+    .refine((v) => /[a-zA-Z]/.test(v), {
+      message: 'Brand name must contain at least one letter',
+    })
+    .refine((v) => !/^\d+$/.test(v), {
+      message: 'Brand name cannot contain only numbers',
+    })
+    .refine((v) => !/[<>]/.test(v), {
+      message: 'Invalid characters in brand name',
+    })
+    .optional(),
   email: emailSchema,
   mobile: mobileSchema,
+  contactName: z
+    .string()
+    .trim()
+    .min(1, 'Contact name is required')
+    .max(50, 'Name is too long')
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      'Invalid contact name - only letters and spaces are allowed',
+    ),
   panNo: panSchema,
   website: websiteSchema,
   hsn: hsnArrayOptionalSchema,
@@ -144,11 +256,22 @@ export type UpdateCompanyFormData = z.infer<typeof updateCompanySchema>;
 /** Add Worker form */
 export const addWorkerSchema = z
   .object({
-    firstName: z.string().min(1, 'First name is required').max(100, 'First name is too long'),
+    firstName: z
+      .string()
+      .min(1, 'First name is required')
+      .max(100, 'First name is too long'),
     middleName: z.string().max(100).optional(),
-    lastName: z.string().min(1, 'Last name is required').max(100, 'Last name is too long'),
+    lastName: z
+      .string()
+      .min(1, 'Last name is required')
+      .max(100, 'Last name is too long'),
     email: emailSchema,
-    dob: z.any().refine((v) => v != null && !isNaN(new Date(v).getTime()), 'Date of birth is required'),
+    dob: z
+      .any()
+      .refine(
+        (v) => v != null && !isNaN(new Date(v).getTime()),
+        'Date of birth is required',
+      ),
     department: z.string().min(1, 'Department is required'),
     designation: z.string().min(1, 'Designation is required'),
     mobile: mobileSchema,
@@ -166,9 +289,25 @@ export type AddWorkerFormData = z.infer<typeof addWorkerSchema>;
 /** Add Client form */
 export const addClientSchema = z.object({
   branch: z.string().min(1, 'Please select a branch'),
-  firstName: z.string().min(1, 'First name is required').max(100, 'First name is too long'),
-  middleName: z.string().max(100).optional(),
-  lastName: z.string().min(1, 'Last name is required').max(100, 'Last name is too long'),
+  firstName: z
+   .string()
+    .trim()
+    .min(2, 'First name is required')
+    .max(50, 'First Name is too long')
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      'Invalid First name - only letters and spaces are allowed',
+    ),
+  middleName: z.string().max(50).optional(),
+  lastName: z
+    .string()
+    .trim()
+    .min(2, 'Last name is required')
+    .max(50, 'Last Name is too long')
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      'Invalid Last name - only letters and spaces are allowed',
+    ),
   email: emailSchema,
   mobile: mobileSchema,
   password: passwordSchema,
@@ -177,7 +316,10 @@ export type AddClientFormData = z.infer<typeof addClientSchema>;
 
 /** Update Branch form */
 export const updateBranchSchema = z.object({
-  branchName: z.string().min(1, 'Branch name is required').max(200, 'Branch name is too long'),
+  branchName: z
+    .string()
+    .min(1, 'Branch name is required')
+    .max(200, 'Branch name is too long'),
   email: emailSchema,
   mobile: mobileSchema,
   gstNo: optionalGstSchema,
@@ -191,10 +333,22 @@ export type UpdateBranchFormData = z.infer<typeof updateBranchSchema>;
 
 /** Login form */
 export const loginSchema = z.object({
-  userName: z.string().min(1, 'Email or phone is required'),
+  userName: z.string().min(1, 'Email or mobile is required'),
   password: z.string().min(1, 'Password is required'),
 });
 export type LoginFormData = z.infer<typeof loginSchema>;
+
+export const loginEmailSchema = z.object({
+  userName: emailSchema,
+  password: z.string().min(1, 'Password is required'),
+});
+export type LoginEmailFormData = z.infer<typeof loginEmailSchema>;
+
+export const loginMobileSchema = z.object({
+  userName: mobileSchema,
+  password: z.string().min(1, 'Password is required'),
+});
+export type LoginMobileFormData = z.infer<typeof loginMobileSchema>;
 
 /** Change/Set password form */
 export const changePasswordSchema = z
@@ -221,6 +375,16 @@ export const forgotPasswordSchema = z.object({
 });
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 
+export const forgotPasswordEmailSchema = z.object({
+  userName: emailSchema,
+});
+export type ForgotPasswordEmailFormData = z.infer<typeof forgotPasswordEmailSchema>;
+
+export const forgotPasswordMobileSchema = z.object({
+  userName: mobileSchema,
+});
+export type ForgotPasswordMobileFormData = z.infer<typeof forgotPasswordMobileSchema>;
+
 /** OTP: 4–8 digits (adjust length as per backend) */
 export const otpSchema = z
   .string()
@@ -244,7 +408,9 @@ export const forgotPasswordNewPasswordSchema = z
     message: 'New password and confirm password do not match',
     path: ['confirmPassword'],
   });
-export type ForgotPasswordNewPasswordFormData = z.infer<typeof forgotPasswordNewPasswordSchema>;
+export type ForgotPasswordNewPasswordFormData = z.infer<
+  typeof forgotPasswordNewPasswordSchema
+>;
 
 /** Reset password (from email link): token + new password */
 export const resetPasswordSchema = z
@@ -265,15 +431,21 @@ export const jobFormSchema = z
     company: z.string().min(1, 'Company is required'),
     branch: z.string().min(1, 'Branch is required'),
     jobType: z.string().min(1, 'Job type is required'),
-    jobTitle: z.string().min(1, 'Job title is required').max(200, 'Job title is too long'),
+    jobTitle: z
+      .string()
+      .min(1, 'Job title is required')
+      .max(200, 'Job title is too long'),
     jobLocationUrl: z
       .string()
       .optional()
       .refine(
         (v) =>
-          v == null || v.trim() === '' || z.string().url().safeParse(v.trim()).success,
+          v == null ||
+          v.trim() === '' ||
+          z.string().url().safeParse(v.trim()).success,
         {
-          message: 'Job Location URL must be a valid URL (e.g. https://maps.google.com/...)',
+          message:
+            'Job Location URL must be a valid URL (e.g. https://maps.google.com/...)',
         },
       ),
     department: z.string().min(1, 'Department is required'),
@@ -314,12 +486,19 @@ const contactMobileSchema = z
 const gstRequiredSchema = z
   .string()
   .min(1, 'GST is required')
-  .regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9][A-Z0-9][A-Z0-9]$/i, 'Invalid GST format (e.g. 27AABCU9603R1ZM)')
+  .regex(
+    /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z0-9][A-Z0-9][A-Z0-9]$/i,
+    'Invalid GST format (e.g. 27AABCU9603R1ZM)',
+  )
   .transform((s) => s.trim().toUpperCase());
 
 /** Contractor form (add / update) – all fields mandatory including contactName, contactMobile, gst, address */
 export const contractorSchema = z.object({
-  name: z.string().min(1, 'Contractor name is required').max(200, 'Name is too long').transform((s) => s.trim()),
+  name: z
+    .string()
+    .min(1, 'Contractor name is required')
+    .max(200, 'Name is too long')
+    .transform((s) => s.trim()),
   panNo: panSchema,
   email: emailSchema,
   mobile: z
@@ -328,22 +507,41 @@ export const contractorSchema = z.object({
     .regex(/^[0-9]{10}$/, 'Contractor mobile must be exactly 10 digits')
     .transform((s) => s.trim()),
   contactMobile: contactMobileSchema,
-  contactName: z.string().min(1, 'Contact name is required').max(200, 'Name is too long').transform((s) => s.trim()),
+  contactName: z
+    .string()
+    .min(1, 'Contact name is required')
+    .max(200, 'Name is too long')
+    .transform((s) => s.trim()),
   gst: gstRequiredSchema,
-  address: z.string().min(1, 'Address is required').max(500, 'Address is too long').transform((s) => s.trim()),
+  address: z
+    .string()
+    .min(1, 'Address is required')
+    .max(500, 'Address is too long')
+    .transform((s) => s.trim()),
 });
 export type ContractorFormData = z.infer<typeof contractorSchema>;
 
 /** Master: Department / Designation name */
 export const addDepartmentSchema = z.object({
-  name: z.string().min(1, 'Department name is required').max(200, 'Department name is too long').transform((s) => s.trim()),
+  name: z
+    .string()
+    .min(1, 'Department name is required')
+    .max(200, 'Department name is too long')
+    .transform((s) => s.trim()),
 });
 export const addDesignationSchema = z.object({
-  name: z.string().min(1, 'Designation name is required').max(200, 'Designation name is too long').transform((s) => s.trim()),
+  name: z
+    .string()
+    .min(1, 'Designation name is required')
+    .max(200, 'Designation name is too long')
+    .transform((s) => s.trim()),
 });
 
 /** Helper: run a schema and return first error message or null */
-export function validateForm<T>(schema: z.ZodSchema<T>, data: unknown): { success: true; data: T } | { success: false; message: string } {
+export function validateForm<T>(
+  schema: z.ZodSchema<T>,
+  data: unknown,
+): { success: true; data: T } | { success: false; message: string } {
   const result = schema.safeParse(data);
   if (result.success) return { success: true, data: result.data };
   const first = result.error.flatten().fieldErrors;
