@@ -677,6 +677,40 @@ export const pushNotificationSchema = z.object({
 });
 export type PushNotificationFormData = z.infer<typeof pushNotificationSchema>;
 
+/** Share workers – WhatsApp interview details */
+export const shareWorkersWhatsAppSchema = z.object({
+  jobId: z.string().trim().min(1, 'Job is required'),
+  contact: mobileSchema,
+  address: z
+    .string()
+    .trim()
+    .min(5, 'Address must be at least 5 characters')
+    .max(200, 'Address cannot exceed 200 characters'),
+});
+export type ShareWorkersWhatsAppFormData = z.infer<
+  typeof shareWorkersWhatsAppSchema
+>;
+
+/** Share workers date: current month and next month only */
+export function getShareWorkerDateRange() {
+  const minDate = dayjs().startOf('month');
+  const maxDate = dayjs().add(1, 'month').endOf('month');
+  return { minDate, maxDate };
+}
+
+export function disableShareWorkerDate(current: dayjs.Dayjs | null): boolean {
+  if (!current) return false;
+  const { minDate, maxDate } = getShareWorkerDateRange();
+  return current.isBefore(minDate, 'day') || current.isAfter(maxDate, 'day');
+}
+
+export function isShareWorkerDateValid(
+  date: dayjs.Dayjs | null | undefined,
+): boolean {
+  if (!date) return false;
+  return !disableShareWorkerDate(date);
+}
+
 /** Profile photo upload limits (JPEG/PNG only, single image, 4MB max). */
 export const PROFILE_IMAGE_MAX_SIZE = 4 * 1024 * 1024;
 export const PROFILE_IMAGE_ACCEPT = 'image/jpeg,image/png,.jpg,.jpeg,.png';
