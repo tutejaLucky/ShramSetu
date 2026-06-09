@@ -27,12 +27,20 @@ import { login } from '@/features/auth/authSlice';
 import { AppDispatch } from '@/store';
 import { useToast } from '@/components/ui/use-toast';
 import { CircularProgress } from '@mui/material';
-import { validateForm, loginSchema } from '@/lib/validations';
+import {
+  validateForm,
+  loginEmailSchema,
+  loginMobileSchema,
+} from '@/lib/validations';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { CLIENT_FIRST_PATH } from '@/config/appRoutes';
+
+type ContactMethod = 'email' | 'mobile';
 
 const Login: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const [email, setEmail] = useState('');
+  const [contactMethod, setContactMethod] = useState<ContactMethod>('email');
+  const [userName, setUserName] = useState('');
   const [password, setPassword] = useState('');
   const [userType, setUserType] = useState<'admin' | 'client'>('client');
   const { loading  } = useSelector((state: any) => state.auth);
@@ -44,7 +52,9 @@ const Login: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const validation = validateForm(loginSchema, { userName: email.trim(), password });
+    const schema =
+      contactMethod === 'email' ? loginEmailSchema : loginMobileSchema;
+    const validation = validateForm(schema, { userName: userName.trim(), password });
     if (!validation.success) {
       toast({
         variant: 'destructive',
@@ -53,7 +63,7 @@ const Login: React.FC = () => {
       });
       return;
     }
-    dispatch(login({ userName: email.trim(), password, type: userType })).then((response: any) => {
+    dispatch(login({ userName: userName.trim(), password, type: userType })).then((response: any) => {
       if (response.payload.success) {
         localStorage.setItem(
           'loggedInUser',
@@ -77,7 +87,7 @@ const Login: React.FC = () => {
           <CardHeader>
             <CardTitle className="text-2xl text-slate-600">Login your account</CardTitle>
             <CardDescription>
-              Enter the details below to login to your account
+              Choose email or mobile, then enter your details to log in
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -96,15 +106,56 @@ const Login: React.FC = () => {
                   </SelectContent>
                 </Select>
               </div>
-              <LabeledField
-                label="E-Mail / Mobile Number"
-                id="email"
-                type="text"
-                required
-                maxLength= {50}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+              <div className="grid gap-2">
+                <Label className="text-sm font-medium text-slate-600">
+                  Login with
+                </Label>
+                <RadioGroup
+                  value={contactMethod}
+                  onValueChange={(value: ContactMethod) => {
+                    setContactMethod(value);
+                    setUserName('');
+                  }}
+                  className="flex gap-6"
+                >
+                  <div className="flex items-center gap-2">
+                    <RadioGroupItem value="email" id="login-contact-email" />
+                    <Label htmlFor="login-contact-email" className="cursor-pointer font-normal">
+                      Email
+                    </Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <RadioGroupItem value="mobile" id="login-contact-mobile" />
+                    <Label htmlFor="login-contact-mobile" className="cursor-pointer font-normal">
+                      Mobile
+                    </Label>
+                  </div>
+                </RadioGroup>
+              </div>
+              {contactMethod === 'email' ? (
+                <LabeledField
+                  label="E-Mail"
+                  id="userName"
+                  type="email"
+                  required
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
+                />
+              ) : (
+                <LabeledField
+                  label="Phone Number"
+                  id="userName"
+                  type="tel"
+                  inputMode="numeric"
+                  placeholder="10-digit mobile number"
+                  required
+                  maxLength={10}
+                  value={userName}
+                  onChange={(e) =>
+                    setUserName(e.target.value.replace(/\D/g, '').slice(0, 10))
+                  }
+                />
+              )}
               <div className="flex flex-col gap-[10px]">
                 <Label htmlFor="password" className="text-sm font-medium">
                   Password

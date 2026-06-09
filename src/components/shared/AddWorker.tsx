@@ -38,6 +38,9 @@ import {
   validateForm,
   addWorkerSchema,
   isValidAadhaar,
+  validateProfileImage,
+  PROFILE_IMAGE_ACCEPT,
+  disabledDate,
 } from '@/lib/validations';
 
 const AddWorker = () => {
@@ -138,12 +141,26 @@ const AddWorker = () => {
   };
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files ? e.target.files[0] : null;
-    if (file) {
-      setEmpPhoto(file);
-      const imageUrl = URL.createObjectURL(file); // Generate URL for the selected image file
-      setEmpPhotoUrl(imageUrl); // Store the URL in state for immediate display
+    const file = e.target.files?.[0] ?? null;
+    e.target.value = '';
+
+    if (!file) return;
+
+    const validation = validateProfileImage(file);
+    if (!validation.success) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid image',
+        description: validation.message,
+      });
+      return;
     }
+
+    setEmpPhoto(file);
+    setEmpPhotoUrl((prev: any) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(file);
+    });
   };
 
   useEffect(() => {
@@ -151,17 +168,24 @@ const AddWorker = () => {
     dispatch(fetchDesignations());
   }, [dispatch]);
 
+  useEffect(() => {
+    return () => {
+      if (empPhotoUrl) URL.revokeObjectURL(empPhotoUrl);
+    };
+  }, [empPhotoUrl]);
+
   return (
     <div className="overflow-y-auto ">
       <div className="p-[10px]">
         <Card className="rounded-lg max-h-[calc(100vh-90px)] overflow-hidden p-0">
           <CardHeader className="border-b p-0 px-[20px] h-[70px] gap-0 flex justify-center ">
             <CardTitle className="text-[20px] font-[650] text-slate-600">
-              Add Worker
+              Create Worker Profile
             </CardTitle>
             <CardDescription>
-              Here you can add workers in the database which will be shown in
-              the result
+              <p className="text-[14px] font-[400] text-slate-600">
+                Fill out the form below to create a new worker profile.
+              </p>
             </CardDescription>
           </CardHeader>
           <CardContent className="py-[10px] min-h-[calc(100vh-230px)] overflow-x-auto">
@@ -188,7 +212,7 @@ const AddWorker = () => {
                 <input
                   id="profile-upload"
                   type="file"
-                  accept="image/*"
+                  accept={PROFILE_IMAGE_ACCEPT}
                   onChange={handlePhotoChange}
                   className="hidden"
                 />
@@ -249,7 +273,7 @@ const AddWorker = () => {
                         onChange={onChange}
                         className={`${inputStyle} input2 focus:ring-0 w-[100%]`}
                         format="YYYY/MM/DD"
-
+ disabledDate={disabledDate}
                       />
                     </Popover>
                   </div>

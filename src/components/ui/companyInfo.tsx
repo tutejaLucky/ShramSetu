@@ -349,7 +349,7 @@ const DropDown = (props: PropTypes) => {
         >
           <div className="flex items-center gap-1 ">
             <PlusIcon size={18} className="text-muted-foreground" />
-            Add Branch
+            Create Branch
           </div>
         </DropdownMenuItem>
       </DropdownMenuContent>

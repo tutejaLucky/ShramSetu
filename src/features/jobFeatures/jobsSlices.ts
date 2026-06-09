@@ -16,9 +16,16 @@ export interface UpdateJobPayload {
   jobStatus: string;
   skills?: string;
   qualification?: string;
+  jobLocationUrl?: string;
   jobDescription?: string;
-  facilities?: string;
+  facilities?: string | FacilityOption[];
 }
+
+type FacilityOption = {
+  facility: 'Bus' | 'Canteen';
+  paid: 'yes' | 'no';
+  provided: 'yes' | 'no';
+};
 
 interface initialStateType {
   isUpdateLoading: boolean;

@@ -107,7 +107,7 @@ const UpdateCompany = (props: any) => {
       if (res?.success === false) {
         toast({
           variant: 'destructive',
-          title: 'Response Error',
+          title: 'Error',
           description: res?.message ?? 'Update failed',
         });
         return;

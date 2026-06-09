@@ -169,7 +169,7 @@ const AddCompany: React.FC = () => {
       } else {
         toast({
           variant: 'destructive',
-          title: 'Response Error',
+          title: 'Error',
           description: response.payload.message,
         });
       }

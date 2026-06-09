@@ -1,5 +1,5 @@
 import { z } from 'zod';
-
+import dayjs from 'dayjs';
 // ─── Reusable field schemas ─────────────────────────────────────────────
 const emailSchema = z
   .string()
@@ -257,14 +257,31 @@ export type UpdateCompanyFormData = z.infer<typeof updateCompanySchema>;
 export const addWorkerSchema = z
   .object({
     firstName: z
-      .string()
-      .min(1, 'First name is required')
-      .max(100, 'First name is too long'),
-    middleName: z.string().max(100).optional(),
+         .string()
+    .trim()
+    .min(1, 'First name is required')
+    .max(50, 'First name is too long')
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      'Invalid First name - only letters and spaces are allowed',
+    ),
+    middleName: z.string()
+    .trim()
+    .min(1, 'Middle name is required')
+    .max(50, 'Middle name is too long')
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      'Invalid Middle name - only letters and spaces are allowed',
+    ).optional(),
     lastName: z
-      .string()
-      .min(1, 'Last name is required')
-      .max(100, 'Last name is too long'),
+         .string()
+    .trim()
+    .min(1, 'Last name is required')
+    .max(50, 'Last name is too long')
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      'Invalid Last name - only letters and spaces are allowed',
+    ),
     email: emailSchema,
     dob: z
       .any()
@@ -290,7 +307,7 @@ export type AddWorkerFormData = z.infer<typeof addWorkerSchema>;
 export const addClientSchema = z.object({
   branch: z.string().min(1, 'Please select a branch'),
   firstName: z
-   .string()
+    .string()
     .trim()
     .min(2, 'First name is required')
     .max(50, 'First Name is too long')
@@ -318,16 +335,28 @@ export type AddClientFormData = z.infer<typeof addClientSchema>;
 export const updateBranchSchema = z.object({
   branchName: z
     .string()
-    .min(1, 'Branch name is required')
-    .max(200, 'Branch name is too long'),
+    .trim()
+    .min(1, 'Branch is required')
+    .max(100, 'Branch is too long')
+    .regex(/^[a-zA-Z0-9\s&.,()'-]+$/, 'Branch contains invalid characters')
+    .refine((v) => !/^\d+$/.test(v), {
+      message: 'Branch cannot contain only numbers',
+    }),
   email: emailSchema,
   mobile: mobileSchema,
   gstNo: optionalGstSchema,
-  industry: z.string().min(1, 'Industry is required'),
+  industry: z
+    .string()
+    .min(4, 'Industry is required')
+    .max(100, 'Industry is too long'),
   pinCode: pinCodeSchema,
   state: z.string().min(1, 'State is required'),
   city: z.string().min(1, 'City/Area is required'),
-  address: z.string().max(500, 'Address is too long').optional(),
+  address: z
+    .string()
+    .min(4, 'Address is required')
+    .max(100, 'Address is too long')
+    .optional(),
 });
 export type UpdateBranchFormData = z.infer<typeof updateBranchSchema>;
 
@@ -378,12 +407,16 @@ export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 export const forgotPasswordEmailSchema = z.object({
   userName: emailSchema,
 });
-export type ForgotPasswordEmailFormData = z.infer<typeof forgotPasswordEmailSchema>;
+export type ForgotPasswordEmailFormData = z.infer<
+  typeof forgotPasswordEmailSchema
+>;
 
 export const forgotPasswordMobileSchema = z.object({
   userName: mobileSchema,
 });
-export type ForgotPasswordMobileFormData = z.infer<typeof forgotPasswordMobileSchema>;
+export type ForgotPasswordMobileFormData = z.infer<
+  typeof forgotPasswordMobileSchema
+>;
 
 /** OTP: 4–8 digits (adjust length as per backend) */
 export const otpSchema = z
@@ -425,16 +458,21 @@ export const resetPasswordSchema = z
   });
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 
+
 /** Job form (Add/Edit) */
 export const jobFormSchema = z
   .object({
-    company: z.string().min(1, 'Company is required'),
-    branch: z.string().min(1, 'Branch is required'),
+    company: z.string().trim().min(1, 'Company is required'),
+    branch: z.string().trim().min(1, 'Please select a branch'),
     jobType: z.string().min(1, 'Job type is required'),
     jobTitle: z
       .string()
       .min(1, 'Job title is required')
-      .max(200, 'Job title is too long'),
+      .max(100, 'Job title is too long')
+      .regex(
+        /^[a-zA-Z\s]+$/,
+        'Job title can only contain letters and spaces',
+      ),
     jobLocationUrl: z
       .string()
       .optional()
@@ -450,15 +488,56 @@ export const jobFormSchema = z
       ),
     department: z.string().min(1, 'Department is required'),
     designation: z.string().min(1, 'Designation is required'),
-    minSalary: z.number().min(0, 'Minimum salary must be 0 or more'),
-    maxSalary: z.number().min(0, 'Maximum salary must be 0 or more'),
-    vacancy: z.number().min(0, 'Vacancy must be 0 or more'),
+    minSalary: z.coerce
+      .number()
+      .int('Salary must be a whole number')
+      .min(0, 'Minimum salary must be 0 or more')
+      .max(9999999, 'Salary cannot exceed 7 digits'),
+
+    maxSalary: z.coerce
+      .number()
+      .int('Salary must be a whole number')
+      .min(0, 'Maximum salary must be 0 or more')
+      .max(9999999, 'Salary cannot exceed 7 digits'),
+    vacancy: z.coerce
+      .number()
+      .min(0, 'Vacancy must be 0 or more')
+      .max(999, 'Vacancy cannot exceed 3 digits'),
     experience: z.string().min(1, 'Experience is required'),
     jobStatus: z.string().min(1, 'Job status is required'),
-    address: z.string().min(1, 'Address is required'),
-    skills: z.string().min(1, 'Skills are required'),
-    qualification: z.string().min(1, 'Qualification is required'),
+    address: z
+      .string()
+      .min(5, 'Address is required')
+      .max(200, 'Address is too long'),
+    skills: z
+      .string()
+      .trim()
+      .min(4, 'Skills are required')
+      .max(200, 'Skills are too long')
+      .refine((v) => /[a-zA-Z]/.test(v), {
+        message: 'Skills must contain letters',
+      })
+      .refine((v) => !/^\d+$/.test(v), {
+        message: 'Skills cannot be only numbers',
+      }),
+    qualification: z
+      .string()
+      .trim()
+      .min(2, 'Qualification is required')
+      .max(200, 'Qualification is too long')
+      .refine((v) => !/^\d+$/.test(v), {
+        message: 'Qualification cannot contain only numbers',
+      }),
     jobDescription: z.string().optional(),
+    contactName: z.string()
+    .trim()
+    .min(2, 'Recruiter name is required')
+    .max(50, 'Recruiter Name is too long')
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      'Invalid First name - only letters and spaces are allowed',
+    ),
+    contactMobile: mobileSchema,
     facilities: z
       .array(
         z.object({
@@ -472,15 +551,20 @@ export const jobFormSchema = z
   .refine((data) => data.maxSalary >= data.minSalary, {
     message: 'Maximum salary must be greater than or equal to minimum salary',
     path: ['maxSalary'],
-  });
+  })
+  .refine((data) => data.branch.trim().length > 0, {
+    message: 'Please select a branch',
+    path: ['branch'],
+  })
+  .refine(
+    (data) =>
+      data.branch.trim().length === 0 || data.address.trim().length >= 5,
+    {
+      message: 'Please select a branch to fill address',
+      path: ['address'],
+    },
+  );
 export type JobFormData = z.infer<typeof jobFormSchema>;
-
-/** Contact mobile: 10 digits, required */
-const contactMobileSchema = z
-  .string()
-  .min(1, 'Contact mobile is required')
-  .regex(/^[0-9]{10}$/, 'Contact mobile must be exactly 10 digits')
-  .transform((s) => s.trim());
 
 /** GST: 15-char Indian GSTIN, required */
 const gstRequiredSchema = z
@@ -506,7 +590,7 @@ export const contractorSchema = z.object({
     .min(1, 'Contractor mobile is required')
     .regex(/^[0-9]{10}$/, 'Contractor mobile must be exactly 10 digits')
     .transform((s) => s.trim()),
-  contactMobile: contactMobileSchema,
+  contactMobile: mobileSchema,
   contactName: z
     .string()
     .min(1, 'Contact name is required')
@@ -537,6 +621,34 @@ export const addDesignationSchema = z.object({
     .transform((s) => s.trim()),
 });
 
+/** Profile photo upload limits (JPEG/PNG only, single image, 4MB max). */
+export const PROFILE_IMAGE_MAX_SIZE = 4 * 1024 * 1024;
+export const PROFILE_IMAGE_ACCEPT = 'image/jpeg,image/png,.jpg,.jpeg,.png';
+const PROFILE_IMAGE_TYPES = new Set(['image/jpeg', 'image/png']);
+const PROFILE_IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png']);
+
+export function validateProfileImage(
+  file: File,
+): { success: true } | { success: false; message: string } {
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const typeOk =
+    PROFILE_IMAGE_TYPES.has(file.type) ||
+    PROFILE_IMAGE_EXTENSIONS.has(ext);
+  if (!typeOk) {
+    return {
+      success: false,
+      message: 'Only JPEG and PNG images are allowed.',
+    };
+  }
+  if (file.size > PROFILE_IMAGE_MAX_SIZE) {
+    return {
+      success: false,
+      message: 'Image must be 4MB or smaller.',
+    };
+  }
+  return { success: true };
+}
+
 /** Helper: run a schema and return first error message or null */
 export function validateForm<T>(
   schema: z.ZodSchema<T>,
@@ -549,3 +661,7 @@ export function validateForm<T>(
   const msg = firstKey && first[firstKey as keyof typeof first]?.[0];
   return { success: false, message: (msg as string) || 'Invalid data' };
 }
+
+export const disabledDate = (current: any) => {
+  return current.isAfter(dayjs().subtract(18, 'year'), 'day');
+};
