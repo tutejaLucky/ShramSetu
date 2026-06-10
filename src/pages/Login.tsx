@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -81,9 +80,7 @@ const Login: React.FC = () => {
         <Card className="max-w-sm mx-auto w-[500px]">
           <CardHeader>
             <CardTitle className="text-2xl text-slate-600">Login your account</CardTitle>
-            <CardDescription>
-              Choose email or mobile, then enter your details to log in
-            </CardDescription>
+       
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="grid gap-[10px]">
@@ -138,11 +135,10 @@ const Login: React.FC = () => {
                 />
               ) : (
                 <LabeledField
-                  label="Phone Number"
+                  label="Mobile Number"
                   id="userName"
                   type="tel"
                   inputMode="numeric"
-                  placeholder="10-digit mobile number"
                   required
                   maxLength={10}
                   value={userName}
@@ -169,7 +165,7 @@ const Login: React.FC = () => {
               <div className="flex items-center mt-[4px]">
                 <Link
                   to="/forgot-password"
-                  className="inline-block ml-auto text-xs underline text-slate-600 text-[12px]"
+                  className="inline-block ml-auto text-xs underline text-slate-600 text-[12px] font-medium"
                 >
                   Forgot password?
                 </Link>

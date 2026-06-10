@@ -899,3 +899,92 @@ export function isWorkerDobAtLeast18(
   if (!parsed.isValid()) return false;
   return !parsed.isAfter(dayjs().subtract(18, 'year'), 'day');
 }
+
+const grievanceDateSchema = (label: string) =>
+  z
+    .string()
+    .min(1, `${label} is required`)
+    .refine((v) => dayjs(v, 'YYYY-MM-DD', true).isValid(), `Invalid ${label.toLowerCase()}`)
+    .refine(
+      (v) => !dayjs(v).isAfter(dayjs(), 'day'),
+      `${label} cannot be in the future`,
+    );
+
+/** Privacy Policy – Annexure-2 grievance complaint form */
+export const grievanceComplaintSchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(2, 'Full name is required')
+    .max(50, 'Name is too long')
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      'Invalid name - only letters and spaces are allowed',
+    ),
+  email: emailSchema,
+  contactNumber: mobileSchema,
+  address: z
+    .string()
+    .trim()
+    .min(5, 'Address must be at least 5 characters')
+    .max(200, 'Address is too long'),
+  filedBy: z
+    .enum(['', 'Self', 'Legal heir'])
+    .refine((v) => v !== '', {
+      message: 'Please select who is filing',
+    }),
+  dateOfIncident: grievanceDateSchema('Date of incident'),
+  natureOfGrievance: z
+    .string()
+    .trim()
+    .min(3, 'Nature of grievance is required')
+    .max(200, 'Nature of grievance is too long'),
+  descriptionOfGrievance: z
+    .string()
+    .trim()
+    .min(10, 'Description must be at least 10 characters')
+    .max(2000, 'Description is too long'),
+  supportingEvidence: z
+    .string()
+    .trim()
+    .max(2000, 'Supporting evidence description is too long')
+    .optional(),
+  desiredOutcome: z
+    .string()
+    .trim()
+    .min(10, 'Desired outcome must be at least 10 characters')
+    .max(2000, 'Desired outcome is too long'),
+  communicationContact: z
+    .string()
+    .trim()
+    .min(5, 'Contact details for communication are required')
+    .max(200, 'Contact details are too long'),
+  declaration: z.boolean().refine((v) => v === true, {
+    message: 'You must accept the declaration to submit',
+  }),
+  signature: z
+    .string()
+    .trim()
+    .min(2, 'Signature is required')
+    .max(100, 'Signature is too long'),
+  signatureDate: grievanceDateSchema('Date'),
+});
+export type GrievanceComplaintFormInput = z.input<typeof grievanceComplaintSchema>;
+export type GrievanceComplaintFormData = z.output<typeof grievanceComplaintSchema>;
+
+export const grievanceComplaintDefaultValues: GrievanceComplaintFormInput = {
+  fullName: '',
+  email: '',
+  contactNumber: '',
+  address: '',
+  filedBy: '',
+  dateOfIncident: '',
+  natureOfGrievance: '',
+  descriptionOfGrievance: '',
+  supportingEvidence: '',
+  desiredOutcome: '',
+  communicationContact: '',
+  declaration: false,
+  signature: '',
+  signatureDate: '',
+};

@@ -33,6 +33,7 @@ const PUBLIC_PATHS = [
   'login/reset-password',
   '/sendOtp',
   '/changePassword',
+  'grievance/submit',
 ];
 
 function isPublicUrl(url?: string): boolean {
