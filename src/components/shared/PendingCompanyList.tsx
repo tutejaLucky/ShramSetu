@@ -379,7 +379,6 @@ const PendingCompanyList = () => {
         </DialogContent>
       </Dialog>
 
-      {selectedUserKey && (
         <WorkerDetails
           showEdit
           worker={workerDetails}
@@ -403,7 +402,7 @@ const PendingCompanyList = () => {
           detailsLoading={detailsLoading}
           title="User Details"
         />
-      )}
+  
     </div>
   );
 };

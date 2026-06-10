@@ -72,6 +72,8 @@ export function buildAddressLines(
 export interface ResumeEmploymentItem {
   companyName: string;
   role: string;
+  department: string;
+  designation: string;
   joining: string;
   relieving: string;
   industry: string;
@@ -234,9 +236,15 @@ export function buildResumeHtml(data: ResumeData): {
       const startStr = formatCvDate(item.joining);
       const endStr = item.relieving ? formatCvDate(item.relieving) : 'Present';
       const dateRange = [startStr, endStr].filter(Boolean).join(' | ');
+      const deptDesg = [fmt(item.department), fmt(item.designation) || fmt(item.role)]
+        .filter(Boolean)
+        .join(' - ');
       sections.push(`
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:12px;">
-          <span style="font-size:16px;font-weight:600;color:#0f172a;">${fmt(item.companyName)}</span>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;gap:12px;">
+          <div style="flex:1;min-width:0;">
+            <span style="font-size:16px;font-weight:600;color:#0f172a;">${fmt(item.companyName)}</span>
+            ${deptDesg ? `<div style="font-size:16px;color:#0f172a;margin-top:2px;">${deptDesg}</div>` : ''}
+          </div>
           <span style="font-size:16px;color:#0f172a;flex-shrink:0;">${dateRange}</span>
         </div>
     
@@ -296,6 +304,12 @@ export function buildResumeHtml(data: ResumeData): {
       <span>Date ..........</span>
       <span>Place ..........</span>
     </div>
+  `);
+
+  sections.push(`
+    <p style="margin:24px 0 0 0;text-align:center;font-size:14px;color:#64748b;">
+      Powered by MSC
+    </p>
   `);
 
   const bodyInner = sections.join('\n');

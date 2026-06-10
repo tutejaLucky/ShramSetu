@@ -44,6 +44,8 @@ function workerToResumeData(w: any): ResumeData {
           typeof item.role === 'object' && item.role != null
             ? (item.role.text ?? item.role.value ?? '')
             : (item.role ?? item.designationName ?? ''),
+        department: item.departmentName ?? item.department ?? '',
+        designation: item.designationName ?? item.designation ?? '',
         joining: item.empJoiningDate ?? item.joiningDate ?? item.joining ?? '',
         relieving:
           item.empRelievingDate ?? item.relievingDate ?? item.relieving ?? '',

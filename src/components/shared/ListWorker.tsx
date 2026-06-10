@@ -302,7 +302,7 @@ const ListWorker: React.FC = () => {
           suppressCellFocus={true}
         />
 
-        {selectedEmpId && (
+      
           <WorkerDetails
             showEdit
             worker={workerDetails}
@@ -325,7 +325,7 @@ const ListWorker: React.FC = () => {
             detailsLoading={detailsLoading}
             handleStatus={handleStatus}
           />
-        )}
+ 
       </div>
       {isDialogOpen && (
         <FileUploadDialog onClose={() => setDialogOpen(false)} />
