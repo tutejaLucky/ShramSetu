@@ -14,6 +14,7 @@ import { EditField, EDIT_FORM_GRID_2 } from './editFormPrimitives';
 import { cn } from '@/lib/utils';
 import { SelectOptionType } from '@/types/general';
 import { useToast } from '@/components/ui/use-toast';
+import { validateForm, updateWorkerAddressSchema } from '@/lib/validations';
 
 type StateSelectMode = 'value' | 'text';
 
@@ -93,11 +94,18 @@ export const CurrentAddressFlat = React.memo(function CurrentAddressFlat({
   const handleUpdateCurrentAddress = async () => {
     if (!employeeId) return;
     const pinDigits = String(pincode ?? '').replace(/\D/g, '');
-    if (pinDigits.length > 0 && pinDigits.length !== 6) {
+    const validation = validateForm(updateWorkerAddressSchema, {
+      houseNo: houseNo.trim() || undefined,
+      city: city.trim() || undefined,
+      district: district.trim() || undefined,
+      state: stateVal.trim() || undefined,
+      pinCode: pinDigits || undefined,
+    });
+    if (!validation.success) {
       toast({
         variant: 'destructive',
-        title: 'Invalid PIN code',
-        description: 'PIN code must be exactly 6 digits.',
+        title: 'Invalid Data',
+        description: validation.message,
       });
       return;
     }
@@ -155,6 +163,7 @@ export const CurrentAddressFlat = React.memo(function CurrentAddressFlat({
             <Input
               className={inputStyle}
               value={houseNo}
+              maxLength={200}
               onChange={(e) => setHouseNo(e.target.value)}
               placeholder="House no. / street address"
             />
@@ -164,6 +173,7 @@ export const CurrentAddressFlat = React.memo(function CurrentAddressFlat({
               <Input
                 className={inputStyle}
                 value={city}
+                maxLength={100}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="City"
               />
@@ -172,6 +182,7 @@ export const CurrentAddressFlat = React.memo(function CurrentAddressFlat({
               <Input
                 className={inputStyle}
                 value={district}
+                maxLength={100}
                 onChange={(e) => setDistrict(e.target.value)}
                 placeholder="District"
               />

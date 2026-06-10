@@ -25,7 +25,8 @@ import {
 import { AppDispatch, RootState } from '@/store';
 import { inputStyle } from '@/style/CustomStyles';
 import { capitalizeName, cn } from '@/lib/utils';
-import { isValidAadhaar, isValidPan } from '@/lib/validations';
+import { validateForm, updateWorkerBasicDetailsSchema, validateProfileImage, PROFILE_IMAGE_ACCEPT, disabledDate } from '@/lib/validations';
+import { useToast } from '@/components/ui/use-toast';
 import { buildWorkerUpdatePayload } from '@/lib/workerUpdatePayload';
 import { marriedStatus } from '@/types/general';
 import { PLACEHOLDER_PHOTO_DATAURL } from './constants';
@@ -55,6 +56,7 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
   onSuccess?: () => void;
 }) {
   const dispatch = useDispatch<AppDispatch>();
+  const { toast } = useToast();
   const { department: departmentList, designation: designationList } =
     useSelector((state: RootState) => state.adminPage);
   const [isEditing, setIsEditing] = useState(false);
@@ -128,6 +130,16 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
       e.target.value = '';
       return;
     }
+    const imageCheck = validateProfileImage(file);
+    if (!imageCheck.success) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid image',
+        description: imageCheck.message,
+      });
+      e.target.value = '';
+      return;
+    }
     setEmpPhotoUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
       return URL.createObjectURL(file);
@@ -146,8 +158,33 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
 
   const handleUpdateBasic = async () => {
     if (!employeeId) return;
-    const panTrimmed = empPanNo?.trim() ?? '';
-    if (panTrimmed.length > 0 && !isValidPan(panTrimmed)) return;
+    const validation = validateForm(updateWorkerBasicDetailsSchema, {
+      firstName: empFirstName,
+      middleName: empMiddleName.trim() || undefined,
+      lastName: empLastName,
+      email: empEmail.trim(),
+      mobile: empMobile.trim(),
+      dob: empDOBDate ?? undefined,
+      department: empDepartment,
+      designation: empDesignation,
+      gender: (empGender === 'M' || empGender === 'F' ? empGender : undefined) as
+        | 'M'
+        | 'F'
+        | undefined,
+      maritalStatus: empMaritalStatus.trim() || undefined,
+      hobbies: empHobbies.trim() || undefined,
+      bloodGroup: empBloodGroup.trim() || undefined,
+      aadhaarNo: adhaar.trim() || undefined,
+      panNo: empPanNo.trim() || undefined,
+    });
+    if (!validation.success) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid Input',
+        description: validation.message,
+      });
+      return;
+    }
     setSaving(true);
     try {
       const payload = buildWorkerUpdatePayload({
@@ -171,7 +208,7 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
       setIsEditing(false);
       onSuccess?.();
     } catch {
-      // toast in slice
+      // toast in slice; keep edit mode open on failure
     } finally {
       setSaving(false);
     }
@@ -232,7 +269,7 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
               </label>
               <input
                 type="file"
-                accept="image/*"
+                accept={PROFILE_IMAGE_ACCEPT}
                 onChange={handlePhotoChange}
                 className="hidden"
                 id="basic-details-photo"
@@ -249,6 +286,7 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
                 <Input
                   className={inputStyle}
                   value={empFirstName}
+                  maxLength={50}
                   onChange={(e) =>
                     setEmpFirstName(capitalizeName(e.target.value))
                   }
@@ -259,6 +297,7 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
                 <Input
                   className={inputStyle}
                   value={empMiddleName}
+                  maxLength={50}
                   onChange={(e) =>
                     setEmpMiddleName(capitalizeName(e.target.value))
                   }
@@ -269,6 +308,7 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
                 <Input
                   className={inputStyle}
                   value={empLastName}
+                  maxLength={50}
                   onChange={(e) =>
                     setEmpLastName(capitalizeName(e.target.value))
                   }
@@ -293,17 +333,18 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
                   className={cn(inputStyle, 'input2 w-full')}
                   format="DD/MM/YYYY"
                   placeholder="DD/MM/YYYY"
+                  disabledDate={disabledDate}
                 />
               </EditField>
               <EditField label="Phone">
                 <Input
                   type="text"
                   inputMode="numeric"
-                  maxLength={15}
+                  maxLength={10}
                   className={inputStyle}
                   value={empMobile}
                   onChange={(e) =>
-                    setEmpMobile(e.target.value.replace(/\D/g, ''))
+                    setEmpMobile(e.target.value.replace(/\D/g, '').slice(0, 10))
                   }
                   placeholder="Mobile number"
                 />
@@ -313,6 +354,7 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
                   type="email"
                   className={inputStyle}
                   value={empEmail}
+                  maxLength={100}
                   onChange={(e) => setEmpEmail(e.target.value)}
                   placeholder="Email address"
                 />
@@ -342,6 +384,7 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
                 <Input
                   className={inputStyle}
                   value={empHobbies}
+                  maxLength={200}
                   onChange={(e) => setEmpHobbies(e.target.value)}
                   placeholder="Hobbies"
                 />
@@ -350,29 +393,14 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
                 <Input
                   className={inputStyle}
                   value={empBloodGroup}
+                  maxLength={10}
                   onChange={(e) => setEmpBloodGroup(e.target.value)}
                   placeholder="e.g. O+"
                 />
               </EditField>
               <EditField
                 label="Aadhaar number"
-                hint={
-                  <span
-                    className={cn(
-                      adhaar.length > 0
-                        ? isValidAadhaar(adhaar)
-                          ? 'text-green-600'
-                          : 'text-red-600'
-                        : 'invisible',
-                    )}
-                  >
-                    {adhaar.length > 0
-                      ? isValidAadhaar(adhaar)
-                        ? 'Valid Aadhaar'
-                        : 'Invalid Aadhaar'
-                      : '\u00a0'}
-                  </span>
-                }
+              
               >
                 <Input
                   type="text"
@@ -389,23 +417,7 @@ export const BasicDetailsFlat = React.memo(function BasicDetailsFlat({
               </EditField>
               <EditField
                 label="PAN number"
-                hint={
-                  <span
-                    className={cn(
-                      empPanNo.length > 0
-                        ? isValidPan(empPanNo)
-                          ? 'text-green-600'
-                          : 'text-red-600'
-                        : 'invisible',
-                    )}
-                  >
-                    {empPanNo.length > 0
-                      ? isValidPan(empPanNo)
-                        ? 'Valid PAN'
-                        : 'Format: 5 letters + 4 digits + 1 letter'
-                      : '\u00a0'}
-                  </span>
-                }
+              
               >
                 <Input
                   type="text"

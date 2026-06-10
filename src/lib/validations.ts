@@ -98,7 +98,7 @@ const aadhaarOptionalSchema = z
     },
     {
       message:
-        'Aadhaar must be exactly 12 digits and cannot be the disallowed test number',
+        'Aadhaar must be exactly 12 digits',
     },
   )
   .refine(
@@ -330,6 +330,140 @@ export const addWorkerSchema = z
     path: ['confirmPassword'],
   });
 export type AddWorkerFormData = z.infer<typeof addWorkerSchema>;
+
+const workerNameSchema = (label: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, `${label} is required`)
+    .max(50, `${label} is too long`)
+    .regex(
+      /^[a-zA-Z\s]+$/,
+      `Invalid ${label} - only letters and spaces are allowed`,
+    );
+
+const workerMiddleNameSchema = z
+  .string()
+  .trim()
+  .max(50, 'Middle name is too long')
+  .regex(
+    /^[a-zA-Z\s]*$/,
+    'Invalid Middle name - only letters and spaces are allowed',
+  )
+  .optional();
+
+const panOptionalSchema = z
+  .string()
+  .optional()
+  .refine(
+    (v) => {
+      const trimmed = (v ?? '').trim();
+      return trimmed === '' || isValidPan(trimmed);
+    },
+    {
+      message: 'PAN must be 5 letters, 4 digits, 1 letter (e.g. ABCDE1234F)',
+    },
+  );
+
+const pinCodeOptionalSchema = z
+  .string()
+  .optional()
+  .refine(
+    (v) => {
+      const digits = (v ?? '').replace(/\D/g, '');
+      return digits === '' || /^\d{6}$/.test(digits);
+    },
+    { message: 'Pin code must be exactly 6 digits' },
+  );
+
+const ifscOptionalSchema = z
+  .string()
+  .optional()
+  .refine(
+    (v) => {
+      const trimmed = (v ?? '').replace(/\s/g, '').toUpperCase();
+      return trimmed === '' || trimmed.length === 11;
+    },
+    { message: 'IFSC must be exactly 11 characters, or leave it empty.' },
+  );
+
+/** Worker profile – basic details (edit sheet) */
+export const updateWorkerBasicDetailsSchema = z.object({
+  firstName: workerNameSchema('First name'),
+  middleName: workerMiddleNameSchema,
+  lastName: workerNameSchema('Last name'),
+  email: emailSchema,
+  mobile: mobileSchema,
+  dob: z
+    .any()
+    .optional()
+    .refine(
+      (v) => v == null || !isNaN(new Date(v).getTime()),
+      'Invalid date of birth',
+    )
+    .refine(
+      (v) => isWorkerDobAtLeast18(v),
+      'Worker must be at least 18 years old',
+    ),
+  department: z.string().min(1, 'Department is required'),
+  designation: z.string().min(1, 'Designation is required'),
+  gender: z.enum(['M', 'F']).optional(),
+  maritalStatus: z.string().max(20, 'Marital status is too long').optional(),
+  hobbies: z.string().trim().max(100, 'Hobbies are too long').optional(),
+  bloodGroup: z.string().trim().max(10, 'Blood group is too long').optional(),
+  aadhaarNo: aadhaarOptionalSchema,
+  panNo: panOptionalSchema,
+});
+export type UpdateWorkerBasicDetailsFormData = z.infer<
+  typeof updateWorkerBasicDetailsSchema
+>;
+
+/** Worker profile – current / permanent address (edit sheet) */
+export const updateWorkerAddressSchema = z.object({
+  houseNo: z.string().trim().max(200, 'Address is too long').optional(),
+  city: z.string().trim().max(100, 'City is too long').optional(),
+  district: z.string().trim().max(100, 'District is too long').optional(),
+  state: z.string().trim().max(100, 'State is too long').optional(),
+  pinCode: pinCodeOptionalSchema,
+});
+export type UpdateWorkerAddressFormData = z.infer<
+  typeof updateWorkerAddressSchema
+>;
+
+/** Worker profile – bank details (edit sheet) */
+export const updateWorkerBankDetailsSchema = z.object({
+  bankName: z
+    .string()
+    .trim()
+    .min(1, 'Bank name is required')
+    .max(100, 'Bank name is too long'),
+  ifsc: ifscOptionalSchema,
+  branch: z.string().trim().max(100, 'Branch name is too long').optional(),
+  accountNo: z
+    .string()
+    .trim()
+    .max(20, 'Account number is too long')
+    .optional(),
+  bankAddress: z
+    .string()
+    .trim()
+    .max(200, 'Bank address is too long')
+    .optional(),
+  state: z.string().trim().max(100, 'State is too long').optional(),
+  uan: z
+    .string()
+    .optional()
+    .refine(
+      (v) => {
+        const digits = (v ?? '').replace(/\D/g, '');
+        return digits === '' || /^\d{12}$/.test(digits);
+      },
+      { message: 'UAN must be exactly 12 digits, or leave it empty.' },
+    ),
+});
+export type UpdateWorkerBankDetailsFormData = z.infer<
+  typeof updateWorkerBankDetailsSchema
+>;
 
 /** Add Client form */
 export const addClientSchema = z.object({
@@ -751,6 +885,17 @@ export function validateForm<T>(
   return { success: false, message: (msg as string) || 'Invalid data' };
 }
 
-export const disabledDate = (current: any) => {
+/** Disables DOB dates for workers under 18 (same rule as Add Worker). */
+export const disabledDate = (current: dayjs.Dayjs | null): boolean => {
+  if (!current) return false;
   return current.isAfter(dayjs().subtract(18, 'year'), 'day');
 };
+
+export function isWorkerDobAtLeast18(
+  dob: Date | string | null | undefined,
+): boolean {
+  if (dob == null) return true;
+  const parsed = dayjs(dob);
+  if (!parsed.isValid()) return false;
+  return !parsed.isAfter(dayjs().subtract(18, 'year'), 'day');
+}

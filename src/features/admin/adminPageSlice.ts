@@ -634,12 +634,14 @@ export const updateEmployeeDetails = createAsyncThunk<
           title: 'Error',
           description: response.data.message,
         });
-      } else {
-        toast({
-          title: 'Success',
-          description: response.data.message,
-        });
+        return rejectWithValue(
+          response.data.message ?? 'Failed to update employee',
+        );
       }
+      toast({
+        title: 'Success',
+        description: response.data.message,
+      });
       return response.data.add;
     } catch (error) {
       return rejectWithValue('Failed to fetch employee');
@@ -706,12 +708,14 @@ export const updateEmployeeCurrentAddress = createAsyncThunk<
           title: 'Error',
           description: response.data.message,
         });
-      } else {
-        toast({
-          title: 'Success',
-          description: response.data.message ?? 'Current address updated',
-        });
+        return rejectWithValue(
+          response.data.message ?? 'Failed to update current address',
+        );
       }
+      toast({
+        title: 'Success',
+        description: response.data.message ?? 'Current address updated',
+      });
       return response.data?.add ?? response.data;
     } catch (error) {
       return rejectWithValue('Failed to update current address');
@@ -745,12 +749,14 @@ export const updateEmployeePermanentAddress = createAsyncThunk<
           title: 'Error',
           description: response.data.message,
         });
-      } else {
-        toast({
-          title: 'Success',
-          description: response.data.message ?? 'Permanent address updated',
-        });
+        return rejectWithValue(
+          response.data.message ?? 'Failed to update permanent address',
+        );
       }
+      toast({
+        title: 'Success',
+        description: response.data.message ?? 'Permanent address updated',
+      });
       return response.data?.add ?? response.data;
     } catch (error) {
       return rejectWithValue('Failed to update permanent address');
@@ -795,12 +801,14 @@ export const updateWorkerBankDetails = createAsyncThunk<
           title: 'Error',
           description: response.data.message,
         });
-      } else {
-        toast({
-          title: 'Success',
-          description: response.data.message ?? 'Bank details updated',
-        });
+        return rejectWithValue(
+          response.data.message ?? 'Failed to update bank details',
+        );
       }
+      toast({
+        title: 'Success',
+        description: response.data.message ?? 'Bank details updated',
+      });
       return response.data.add;
     } catch (error) {
       return rejectWithValue('Failed to update bank details');
