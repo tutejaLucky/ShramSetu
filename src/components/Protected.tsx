@@ -35,8 +35,7 @@ const Protected: React.FC<ProtectedProps> = ({
     if (authentication && !authStatus) {
       navigate('/login');
     } else if (!authentication && authStatus) {
-      const userType = getLoggedInUserType();
-      navigate(userType === 'admin' ? '/' : CLIENT_FIRST_PATH, { replace: true });
+      navigate(CLIENT_FIRST_PATH, { replace: true });
     }
   }, [authStatus, authentication, navigate]);
 

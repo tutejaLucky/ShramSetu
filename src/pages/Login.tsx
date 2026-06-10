@@ -69,13 +69,8 @@ const Login: React.FC = () => {
           'loggedInUser',
           JSON.stringify(response?.payload?.data),
         );
-        const userTypeFromServer = response?.payload?.data?.type;
-        if (userTypeFromServer === 'admin') {
-          navigate('/');
-        } else {
-          navigate(CLIENT_FIRST_PATH);
-        }
-        toast({ title: 'Access Granted!!', description: response.payload.message });
+        navigate(CLIENT_FIRST_PATH);
+      
       }
     });
   };
