@@ -493,6 +493,61 @@ export const addClientSchema = z.object({
 });
 export type AddClientFormData = z.infer<typeof addClientSchema>;
 
+/** Update Client form (admin client details dialog) */
+export const updateClientSchema = z
+  .object({
+    firstName: z
+      .string()
+      .trim()
+      .min(2, 'First name is required')
+      .max(50, 'First Name is too long')
+      .regex(
+        /^[a-zA-Z\s]+$/,
+        'Invalid First name - only letters and spaces are allowed',
+      ),
+    lastName: z
+      .string()
+      .trim()
+      .min(2, 'Last name is required')
+      .max(50, 'Last Name is too long')
+      .regex(
+        /^[a-zA-Z\s]+$/,
+        'Invalid Last name - only letters and spaces are allowed',
+      ),
+    email: emailSchema,
+    mobile: mobileSchema,
+    isPasswordChanged: z.boolean(),
+    password: z.string().optional(),
+    confirmPassword: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.isPasswordChanged) return;
+
+    const pwdResult = passwordSchema.safeParse(data.password ?? '');
+    if (!pwdResult.success) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: pwdResult.error.errors[0]?.message ?? 'Invalid password',
+        path: ['password'],
+      });
+    }
+
+    if (!data.confirmPassword?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Confirm password is required',
+        path: ['confirmPassword'],
+      });
+    } else if (data.password !== data.confirmPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Passwords do not match',
+        path: ['confirmPassword'],
+      });
+    }
+  });
+export type UpdateClientFormData = z.infer<typeof updateClientSchema>;
+
 /** Update Branch form */
 export const updateBranchSchema = z.object({
   branchName: z

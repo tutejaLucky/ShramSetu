@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { inputStyle } from '@/style/CustomStyles';
 import { toast } from '@/components/ui/use-toast';
+import { validateForm, updateClientSchema } from '@/lib/validations';
 const ClientUserPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { clientList, loading } = useSelector(
@@ -86,37 +87,25 @@ const ClientUserPage: React.FC = () => {
       return;
     }
 
-    // Basic front-end validation for a better UX.
-    if (email.trim().length === 0) {
-      toast({ variant: 'destructive', title: 'Email required' });
+    const validation = validateForm(updateClientSchema, {
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim(),
+      mobile: mobile.trim(),
+      isPasswordChanged: setNewPasswordFlag,
+      password: setNewPasswordFlag ? newPassword : undefined,
+      confirmPassword: setNewPasswordFlag ? confirmPassword : undefined,
+    });
+    if (!validation.success) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid form',
+        description: validation.message,
+      });
       return;
-    }
-    if (mobile.trim().length === 0) {
-      toast({ variant: 'destructive', title: 'Mobile required' });
-      return;
-    }
-
-    if (setNewPasswordFlag) {
-      if (newPassword.length < 8) {
-        toast({
-          variant: 'destructive',
-          title: 'Invalid password',
-          description: 'Password must be at least 8 characters.',
-        });
-        return;
-      }
-      if (newPassword !== confirmPassword) {
-        toast({
-          variant: 'destructive',
-          title: 'Password mismatch',
-          description: 'New password and confirm password must match.',
-        });
-        return;
-      }
     }
 
     setSaving(true);
-    console.log(selectedClient, 'data');
     try {
       await dispatch(
         updateClientDetails({
@@ -126,8 +115,8 @@ const ClientUserPage: React.FC = () => {
           email: email.trim(),
           mobile: mobile.trim(),
           isPasswordChanged: setNewPasswordFlag,
-          company: selectedClient?.companyID ?? '',
-          branch: selectedClient?.branchCode ?? '',
+          company: selectedClient?.companyId ?? '',
+          branch: selectedClient?.branchId ?? '',
           ...(setNewPasswordFlag && { password: newPassword.trim() }),
         }),
       ).unwrap();

@@ -102,26 +102,27 @@ export const sendOtp = createAsyncThunk<
   { type: 'admin' | 'client'; userName: string }
 >('auth/sendOtp', async ({ type, userName }, { rejectWithValue }) => {
   try {
-    const response = await orshAxios.post('/login/sendOtp', {
+    const response:any = await orshAxios.post('/worker/sendOtp', {
       type,
       email: userName.trim(),
     });
+    console.log(response,"res data");
     const data = response.data;
     if (!data?.success) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: data?.message || 'Failed to send OTP',
+        description: response?.message || 'Failed to send OTP',
       });
-      return rejectWithValue(data?.message || 'Failed');
+      return rejectWithValue(response?.message || 'Failed');
     }
-    toast({ title: 'Success', description: data.message || 'OTP sent to your email.' });
-    return { success: true, message: data.message };
-  } catch (err: unknown) {
+    toast({ title: 'Success', description: response.message || 'OTP sent to your email.' });
+    return { success: true, message: response.message };
+  } catch (err: any) {
     const msg =
-      (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+      err?.message ??
       'Failed to send OTP';
-    toast({ variant: 'destructive', title: 'Error', description: msg });
+    toast({ variant: 'destructive', title: 'OTP Failed', description: msg });
     return rejectWithValue(msg);
   }
 });
@@ -132,7 +133,7 @@ export const changePasswordForgot = createAsyncThunk<
   { type: 'admin' | 'client'; userName: string; otp: string; newPassword: string }
 >('auth/changePasswordForgot', async ({ type, userName, otp, newPassword }, { rejectWithValue }) => {
   try {
-    const response = await orshAxios.post('/login/changePassword', {
+    const response = await orshAxios.post('/client/changePassword', {
       type,
       email: userName.trim(),
       otp: otp.trim(),
