@@ -85,6 +85,7 @@ const UpdateCompany = (props: any) => {
       toast({
         variant: 'destructive',
         title: 'Error',
+
         description: validation.message,
       });
       return;
@@ -114,7 +115,8 @@ const UpdateCompany = (props: any) => {
       
    
       toast({
-        title: 'Success!!',
+        title: 'Company Updated',
+       
         description: res?.message ?? 'Company and branch name updated.',
       });
       const cid = companyInfo?.[0]?.companyID;
@@ -151,7 +153,7 @@ const UpdateCompany = (props: any) => {
           <DialogTitle>Update Company</DialogTitle>
         </DialogHeader>
 
-        <div>
+        <div className="max-h-[calc(100vh-220px)] overflow-y-auto">
           <LabeledField
             label="Company Name"
             required
@@ -295,7 +297,10 @@ const UpdateCompany = (props: any) => {
               </Button>
             </div>
           </div>
-          <div className="flex justify-between mt-2 float-right gap-5">
+       
+        </div>
+         <div className='h-2 bg-muted my-2' />
+           <div className="flex justify-end float-right gap-5">
             <Button
               variant="outline"
               onClick={() => handleRefresh()}
@@ -316,7 +321,6 @@ const UpdateCompany = (props: any) => {
               </Button>
             </div>
           </div>
-        </div>
       </DialogContent>
     </Dialog>
   );

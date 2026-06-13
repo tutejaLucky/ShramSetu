@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 import { SelectOptionType } from '@/types/general';
 import { DetailRow, SingleDetail } from './detailPrimitives';
 import { EditField, EDIT_FORM_GRID_2 } from './editFormPrimitives';
+import { validateForm, updateWorkerBankDetailsSchema } from '@/lib/validations';
 
 function resolveStateSelectValue(
   raw: string,
@@ -108,19 +109,20 @@ export const BankDetailsFlat = React.memo(function BankDetailsFlat({
   const handleUpdateBank = async () => {
     if (!employeeId) return;
     const ifscNorm = ifsCode.replace(/\s/g, '').toUpperCase();
-    if (ifscNorm.length > 0 && ifscNorm.length !== 11) {
+    const validation = validateForm(updateWorkerBankDetailsSchema, {
+      bankName: bankName.trim(),
+      ifsc: ifscNorm || undefined,
+      branch: branch.trim() || undefined,
+      accountNo: accountNo.trim() || undefined,
+      bankAddress: bankAddress.trim() || undefined,
+      state: bankState.trim() || undefined,
+      uan: uan.trim() || undefined,
+    });
+    if (!validation.success) {
       toast({
         variant: 'destructive',
-        title: 'Invalid IFSC',
-        description: 'IFSC must be exactly 11 characters, or leave it empty.',
-      });
-      return;
-    }
-    if (!bankName.trim()) {
-      toast({
-        variant: 'destructive',
-        title: 'Missing bank name',
-        description: 'Enter the bank name.',
+        title: 'Invalid Input',
+        description: validation.message,
       });
       return;
     }
@@ -195,6 +197,7 @@ export const BankDetailsFlat = React.memo(function BankDetailsFlat({
               <Input
                 className={inputStyle}
                 value={bankName}
+                maxLength={100}
                 onChange={(e) => setBankName(e.target.value)}
                 placeholder="Bank name"
               />
@@ -214,6 +217,7 @@ export const BankDetailsFlat = React.memo(function BankDetailsFlat({
               <Input
                 className={inputStyle}
                 value={branch}
+                maxLength={100}
                 onChange={(e) => setBranch(e.target.value)}
                 placeholder="Branch name"
               />
@@ -222,6 +226,7 @@ export const BankDetailsFlat = React.memo(function BankDetailsFlat({
               <Input
                 className={inputStyle}
                 value={accountNo}
+                maxLength={20}
                 onChange={(e) => setAccountNo(e.target.value)}
                 placeholder="Account number"
               />
@@ -230,6 +235,7 @@ export const BankDetailsFlat = React.memo(function BankDetailsFlat({
               <Textarea
                 className={cn(inputStyle, 'min-h-[72px] resize-y w-full')}
                 value={bankAddress}
+                maxLength={200}
                 onChange={(e) => setBankAddress(e.target.value)}
                 placeholder="Branch address"
               />

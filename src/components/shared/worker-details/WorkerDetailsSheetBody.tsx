@@ -22,6 +22,7 @@ export default function WorkerDetailsSheetBody({
   canEdit,
   onWorkerUpdated,
 }: WorkerDetailsSheetBodyProps) {
+  const {present_pincode,present_state,present_district,present_city,perma_pincode,perma_houseNo,perma_state,perma_district,perma_city,companyInfo,educationList,bankDetails} = worker;
   return (
     <div className="space-y-5 pb-4">
       <BasicDetailsFlat
@@ -31,27 +32,47 @@ export default function WorkerDetailsSheetBody({
         onSuccess={onWorkerUpdated}
       />
       <div className="grid grid-cols-1 sm:grid-cols-1 gap-4">
-        <CurrentAddressFlat
+     { (present_pincode || present_state || present_district || present_city) && (
+          <CurrentAddressFlat
           details={worker}
           employeeId={employeeId}
           canEdit={canEdit}
           onSuccess={onWorkerUpdated}
         />
-        <PermanentAddressFlat
+     )
+       
+     }
+     {
+       (perma_pincode || perma_houseNo || perma_state || perma_district || perma_city) && (
+          <PermanentAddressFlat
           details={worker}
           employeeId={employeeId}
           canEdit={canEdit}
           onSuccess={onWorkerUpdated}
         />
+     )
+     }
       </div>
-      <EmployementDetails details={worker} />
-      <EducationDetailsFlat details={worker} />
-      <BankDetailsFlat
+    {
+      companyInfo.length> 0 && (
+        <EmployementDetails details={worker} />
+      )
+    }
+     {
+      (educationList?.length > 0) && (
+         <EducationDetailsFlat details={worker} />
+      )
+     }
+   {
+      (bankDetails?.length > 0) && (
+           <BankDetailsFlat
         details={worker}
         employeeId={employeeId}
         canEdit={canEdit}
         onSuccess={onWorkerUpdated}
       />
+      )
+   }
     </div>
   );
 }

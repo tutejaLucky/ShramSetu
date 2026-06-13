@@ -21,7 +21,7 @@ const actionCellRenderer = (params: any) => {
 };
 
 export const columnDefs: ColDef[] = [
-  { headerName: '#', field: 'text', maxWidth: 60, valueGetter: 'node.rowIndex + 1' },
+  { headerName: '#', field: 'text', maxWidth: 120, minWidth: 100, valueGetter: 'node.rowIndex + 1' },
   {
     headerName: '',
     field: 'employeeID',
@@ -39,7 +39,7 @@ export const columnDefs: ColDef[] = [
     sortable: true,
     filter: true,
     flex: 1,
-    minWidth: 20,
+    minWidth: 200,
     cellRenderer: actionCellRenderer,
     filterValueGetter: (params: any) => {
       return `${params.data.empFirstName || ''} ${params.data.empLastName || ''}`;
@@ -52,6 +52,7 @@ export const columnDefs: ColDef[] = [
     sortable: true,
     filter: true,
     flex: 1,
+     minWidth: 150,
   },
   {
     headerName: 'E-mail',
@@ -59,14 +60,16 @@ export const columnDefs: ColDef[] = [
     sortable: true,
     filter: true,
     flex: 1,
+     minWidth: 200,
   },
-  { headerName: 'DOB', field: 'empDOB', sortable: true, filter: true, flex: 1 },
+  { headerName: 'DOB', field: 'empDOB', sortable: true, filter: true, flex: 1, minWidth: 150, },
   {
     headerName: 'Gender',
     field: 'empGender',
     sortable: true,
     filter: true,
     flex: 1,
+     minWidth: 80,
   },
   {
     headerName: 'Aadhar',
@@ -74,6 +77,7 @@ export const columnDefs: ColDef[] = [
     sortable: true,
     filter: true,
     flex: 1,
+     minWidth: 180,
   },
   {
     headerName: 'Department',
@@ -81,6 +85,7 @@ export const columnDefs: ColDef[] = [
     sortable: true,
     filter: true,
     flex: 1,
+     minWidth: 180,
   },
     {
     headerName: 'Designation',
@@ -88,6 +93,7 @@ export const columnDefs: ColDef[] = [
     sortable: true,
     filter: true,
     flex: 1,
+      minWidth: 180,
   },
   {
     headerName: 'InsertedAt',
@@ -95,5 +101,6 @@ export const columnDefs: ColDef[] = [
     sortable: true,
     filter: true,
     flex: 1,
+      minWidth: 180,
   },
 ];

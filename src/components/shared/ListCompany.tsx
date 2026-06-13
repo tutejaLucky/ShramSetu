@@ -97,7 +97,7 @@ const ListCompany = () => {
         >
           {website}
         </a>
-        <button
+       {website !== "--" &&  <button
           type="button"
           onClick={handleCopy}
           className="text-slate-600 hover:text-slate-800"
@@ -105,7 +105,7 @@ const ListCompany = () => {
           title="Copy website"
         >
           <Copy className="h-4 w-4" />
-        </button>
+        </button> }
       </div>
     );
   };
@@ -143,14 +143,10 @@ const ListCompany = () => {
     {
       headerName: 'Created by',
       field: 'insertBy',
+      cellRenderer: (params:any) => toProperCaseName(params.value !== "null null" ?  params.value: "--"),
     },
     { headerName: 'Created At', field: 'insertDt' },
-    // {
-    //   headerName: 'Active Status',
-    //   field: 'activeStatus',
-    //   valueGetter: (params) =>
-    //     params.data?.activeStatus === 'A' ? 'Active' : 'Not Active',
-    // },
+ 
   ];
 
   return (

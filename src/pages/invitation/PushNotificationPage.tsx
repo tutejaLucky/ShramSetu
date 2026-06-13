@@ -1,46 +1,86 @@
-import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import React, { useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/store';
 import { sendNotification } from '@/features/admin/adminPageSlice';
 import { inputStyle } from '@/style/CustomStyles';
 import { CircularProgress } from '@mui/material';
-import { Bell } from 'lucide-react';
+import { Bell, Send } from 'lucide-react';
+import {
+  PROFILE_IMAGE_ACCEPT,
+  pushNotificationSchema,
+  type PushNotificationFormData,
+  validateProfileImage,
+} from '@/lib/validations';
+import { toast } from '@/components/ui/use-toast';
 
 const PushNotificationPage: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { loading } = useSelector((state: RootState) => state.adminPage);
-  const [title, setTitle] = useState('');
-  const [message, setMessage] = useState('');
   const [image, setImage] = useState<File | null>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
-  const handleSend = async () => {
-    const t = title.trim();
-    const m = message.trim();
-    if (!t || !m) return;
+  const form = useForm<PushNotificationFormData>({
+    resolver: zodResolver(pushNotificationSchema),
+    defaultValues: { title: '', message: '' },
+    mode: 'onChange',
+    reValidateMode: 'onChange',
+  });
+
+  const handleSend = async (data: PushNotificationFormData) => {
+    if (image) {
+      const imageValidation = validateProfileImage(image);
+      if (!imageValidation.success) {
+        toast({
+          variant: 'destructive',
+          title: 'Invalid image',
+          description: imageValidation.message,
+        });
+        return;
+      }
+    }
+
     const formData = new FormData();
-    formData.append('title', t);
-    formData.append('message', m);
+    formData.append('title', data.title);
+    formData.append('message', data.message);
     if (image) {
       formData.append('image', image);
     }
 
     const result = await dispatch(sendNotification(formData));
     if (sendNotification.fulfilled.match(result)) {
-      setTitle('');
-      setMessage('');
+      form.reset();
       setImage(null);
+      if (imageInputRef.current) {
+        imageInputRef.current.value = '';
+      }
     }
   };
 
-  const canSend = title.trim() !== '' && message.trim() !== '';
+  const { isValid } = form.formState;
 
   return (
-    <div className="p-6 max-w-2xl">
+    <div className="p-0 min-w-[500px] m-auto">
       <Card className="shadow-sm border">
         <CardHeader>
           <CardTitle className="text-lg font-semibold flex items-center gap-2">
@@ -52,53 +92,102 @@ const PushNotificationPage: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="notification-title">Title</Label>
-            <Input
-              id="notification-title"
-              className={inputStyle}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Enter notification title"
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="notification-message">Message</Label>
-            <Textarea
-              id="notification-message"
-              className={inputStyle}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Enter notification message"
-              rows={4}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="notification-image">Image (Optional)</Label>
-            <Input
-              id="notification-image"
-              className={inputStyle}
-              type="file"
-              accept="image/*"
-              onChange={(e) => {
-                const selectedImage = e.target.files?.[0] || null;
-                setImage(selectedImage);
-              }}
-            />
-            {image ? (
-              <p className="text-sm text-muted-foreground">{image.name}</p>
-            ) : null}
-          </div>
-          <Button
-            onClick={handleSend}
-            disabled={!canSend || loading}
-            className="bg-[#115e59] hover:bg-[#0d4a46] w-fit"
-          >
-            {loading ? (
-              <CircularProgress size={18} sx={{ color: 'white', mr: 1 }} />
-            ) : null}
-            Send
-          </Button>
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(handleSend)}
+              className="grid gap-4"
+            >
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Title *</FormLabel>
+                    <FormControl>
+                      <Input
+                        id="notification-title"
+                        className={inputStyle}
+                        placeholder="Enter notification title"
+                        maxLength={100}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="message"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Message *</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        id="notification-message"
+                        className={inputStyle}
+                        placeholder="Enter notification message"
+                        rows={4}
+                        maxLength={500}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid gap-2">
+                <Label htmlFor="notification-image">
+                  Image (Optional, JPEG/PNG)
+                </Label>
+                <Input
+                  ref={imageInputRef}
+                  id="notification-image"
+                  className={inputStyle}
+                  type="file"
+                  accept={PROFILE_IMAGE_ACCEPT}
+                  onChange={(e) => {
+                    const selectedImage = e.target.files?.[0] || null;
+                    if (!selectedImage) {
+                      setImage(null);
+                      return;
+                    }
+                    const validation = validateProfileImage(selectedImage);
+                    if (!validation.success) {
+                      toast({
+                        variant: 'destructive',
+                        title: 'Invalid image',
+                        description: validation.message,
+                      });
+                      e.target.value = '';
+                      setImage(null);
+                      return;
+                    }
+                    setImage(selectedImage);
+                  }}
+                />
+                {image ? (
+                  <p className="text-sm text-muted-foreground">{image.name}</p>
+                ) : null}
+              </div>
+
+             <div className="flex justify-end">
+               <Button
+                type="submit"
+                disabled={!isValid || loading}
+                className="bg-[#115e59] hover:bg-[#0d4a46] w-fit "
+                icon={<Send className="mr-2 h-4 w-4" />}
+              >
+                {loading ? (
+                  <CircularProgress size={18} sx={{ color: 'white', mr: 1 }} />
+                ) : null}
+                Send
+              </Button>
+             </div>
+            </form>
+          </Form>
         </CardContent>
       </Card>
     </div>

@@ -226,8 +226,8 @@ export const CLIENT_SIDEBAR_ORDER: (keyof typeof APP_ROUTES)[] = [
   'ACTIVITY_LOG',
 ];
 
-/** First route for Client section (used by MainLayout "Client" link) */
-export const CLIENT_FIRST_PATH = APP_ROUTES.WORKERS_LIST.path; // '/workers'
+/** Default landing route after client login */
+export const CLIENT_FIRST_PATH = APP_ROUTES.HOME.path;
 
 /**
  * Get all path patterns that are admin-only (for route guard).

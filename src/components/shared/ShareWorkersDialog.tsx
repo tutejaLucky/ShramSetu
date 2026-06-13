@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Dialog,
@@ -27,6 +27,15 @@ import { inputStyle } from '@/style/CustomStyles';
 import { CircularProgress } from '@mui/material';
 import { toast } from '@/components/ui/use-toast';
 import { notifyUserApplication } from '@/features/jobFeatures/jobApplicationsSlice';
+import { Send } from 'lucide-react';
+import {
+  disableShareWorkerDate,
+  getShareWorkerDateRange,
+  isShareWorkerDateValid,
+  pushNotificationSchema,
+  shareWorkersWhatsAppSchema,
+} from '@/lib/validations';
+import dayjs from 'dayjs';
 
 export interface SelectedWorkerItem {
   empCode: string;
@@ -40,7 +49,10 @@ function parseWhatsAppError(errorStr: string): string {
   if (!errorStr?.trim()) return 'Unknown error';
   try {
     const parsed = JSON.parse(errorStr);
-    const msg = parsed?.error?.message ?? parsed?.error?.error_data?.details ?? parsed?.message;
+    const msg =
+      parsed?.error?.message ??
+      parsed?.error?.error_data?.details ??
+      parsed?.message;
     return typeof msg === 'string' ? msg : errorStr;
   } catch {
     return errorStr.length > 80 ? errorStr.slice(0, 80) + '…' : errorStr;
@@ -85,6 +97,21 @@ const ShareWorkersDialog: React.FC<ShareWorkersDialogProps> = ({
   const [appTitle, setAppTitle] = useState('');
   const [appMessage, setAppMessage] = useState('');
   const [sending, setSending] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const { minDate: shareMinDate, maxDate: shareMaxDate } = useMemo(
+    () => getShareWorkerDateRange(),
+    [open],
+  );
+
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (open) {
@@ -98,19 +125,13 @@ const ShareWorkersDialog: React.FC<ShareWorkersDialogProps> = ({
       setAppTitle('');
       setAppMessage('');
       setSending(false);
+      setFieldErrors({});
     }
-  }, [open]);
+  }, [open, dispatch]);
 
   const handleShare = async () => {
     if (notifyType === 'app') {
-      console.log(selectedWorkers,"data")
-      const playerIds = selectedWorkers
-        .map((w:any) => w.externalId)
-      
-      
-
-      const t = appTitle.trim();
-      const m = appMessage.trim();
+      const playerIds = selectedWorkers.map((w: any) => w.externalId);
 
       if (playerIds.length === 0) {
         toast({
@@ -120,7 +141,23 @@ const ShareWorkersDialog: React.FC<ShareWorkersDialogProps> = ({
         });
         return;
       }
-      if (!t || !m) return;
+
+      const appValidation = pushNotificationSchema.safeParse({
+        title: appTitle,
+        message: appMessage,
+      });
+      if (!appValidation.success) {
+        const errors = appValidation.error.flatten().fieldErrors;
+        setFieldErrors({
+          appTitle: errors.title?.[0] ?? '',
+          appMessage: errors.message?.[0] ?? '',
+        });
+        return;
+      }
+      setFieldErrors({});
+
+      const t = appValidation.data.title;
+      const m = appValidation.data.message;
 
       setSending(true);
       try {
@@ -150,25 +187,31 @@ const ShareWorkersDialog: React.FC<ShareWorkersDialogProps> = ({
     }
 
     // WhatsApp flow
-    if (!jobId.trim()) return;
-    if (!contact.trim()) return;
-    if (!address.trim()) return;
+    const whatsappValidation = shareWorkersWhatsAppSchema.safeParse({
+      jobId,
+      contact,
+      address,
+    });
+    const nextErrors: Record<string, string> = {};
+    if (!whatsappValidation.success) {
+      const errors = whatsappValidation.error.flatten().fieldErrors;
+      if (errors.jobId?.[0]) nextErrors.jobId = errors.jobId[0];
+      if (errors.contact?.[0]) nextErrors.contact = errors.contact[0];
+      if (errors.address?.[0]) nextErrors.address = errors.address[0];
+    }
     if (!selectedDate) {
-      toast({
-        variant: 'destructive',
-        title: 'Select date',
-        description: 'Please select a date.',
-      });
-      return;
+      nextErrors.date = 'Date is required';
+    } else if (!isShareWorkerDateValid(selectedDate)) {
+      nextErrors.date = 'Date must be in the current month or next month';
     }
     if (!selectedTime) {
-      toast({
-        variant: 'destructive',
-        title: 'Select time',
-        description: 'Please select a time.',
-      });
+      nextErrors.time = 'Time is required';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
       return;
     }
+    setFieldErrors({});
     const workersWithMobile = selectedWorkers.filter(
       (w) => w.empCode && (w.mobile ?? '').trim() !== '',
     );
@@ -190,17 +233,18 @@ const ShareWorkersDialog: React.FC<ShareWorkersDialogProps> = ({
       return;
     }
 
-    const dateStr = selectedDate.format('DD-MM-YYYY');
-    const timeStr = selectedTime.format('HH:mm');
+    const dateStr = selectedDate!.format('DD-MM-YYYY');
+    const timeStr = selectedTime!.format('HH:mm');
+    const validated = whatsappValidation.data!;
 
     const result = await dispatch(
       shareWorkers({
         empCode,
         mobile,
         empName: name,
-        jobId: jobId.trim(),
-        address: address.trim(),
-        contact: contact.trim(),
+        jobId: validated.jobId,
+        address: validated.address,
+        contact: validated.contact,
         date: dateStr,
         time: timeStr,
       }),
@@ -255,10 +299,8 @@ const ShareWorkersDialog: React.FC<ShareWorkersDialogProps> = ({
   };
 
   const whatsappCanShare =
-    jobId.trim() !== '' &&
-    contact.trim() !== '' &&
-    address.trim() !== '' &&
-    selectedDate !== null &&
+    shareWorkersWhatsAppSchema.safeParse({ jobId, contact, address }).success &&
+    isShareWorkerDateValid(selectedDate) &&
     selectedTime !== null &&
     selectedWorkers.length > 0;
 
@@ -268,8 +310,10 @@ const ShareWorkersDialog: React.FC<ShareWorkersDialogProps> = ({
     .filter(Boolean);
 
   const appCanSend =
-    appTitle.trim() !== '' &&
-    appMessage.trim() !== '' &&
+    pushNotificationSchema.safeParse({
+      title: appTitle,
+      message: appMessage,
+    }).success &&
     appPlayerIds.length > 0 &&
     selectedWorkers.length > 0;
 
@@ -279,14 +323,16 @@ const ShareWorkersDialog: React.FC<ShareWorkersDialogProps> = ({
         <DialogHeader>
           <DialogTitle>Notify workers</DialogTitle>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
+        <div className="grid gap-4 py-2">
           <p className="text-sm text-muted-foreground">
-            {selectedWorkers.length} worker(s) selected. Fill details and click
-            Send.
+            {selectedWorkers.length} worker(s) selected. Fill details and Send.
           </p>
           <div className="grid gap-2">
             <Label>Send via</Label>
-            <Select value={notifyType} onValueChange={(v:any) => setNotifyType(v)}>
+            <Select
+              value={notifyType}
+              onValueChange={(v: any) => setNotifyType(v)}
+            >
               <SelectTrigger className={inputStyle}>
                 <SelectValue placeholder="Select channel" />
               </SelectTrigger>
@@ -300,8 +346,14 @@ const ShareWorkersDialog: React.FC<ShareWorkersDialogProps> = ({
             {notifyType === 'whatsapp' ? (
               <>
                 <div className="grid gap-2">
-                  <Label htmlFor="share-company">Job</Label>
-                  <Select value={jobId} onValueChange={setJobId}>
+                  <Label htmlFor="share-company">Job *</Label>
+                  <Select
+                    value={jobId}
+                    onValueChange={(value) => {
+                      setJobId(value);
+                      clearFieldError('jobId');
+                    }}
+                  >
                     <SelectTrigger id="share-company" className={inputStyle}>
                       <SelectValue placeholder="Select Job" />
                     </SelectTrigger>
@@ -312,88 +364,142 @@ const ShareWorkersDialog: React.FC<ShareWorkersDialogProps> = ({
                           departmentName: string;
                           uniqueID: string;
                         }) => (
-                          <SelectItem
-                            key={c.departmentName}
-                            value={c.uniqueID}
-                          >
+                          <SelectItem key={c.departmentName} value={c.uniqueID}>
                             {c.departmentName} - {c.designationName}
                           </SelectItem>
                         ),
                       )}
                     </SelectContent>
                   </Select>
+                  {fieldErrors.jobId ? (
+                    <p className="text-sm text-destructive">{fieldErrors.jobId}</p>
+                  ) : null}
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="share-contact">Contact</Label>
+                  <Label htmlFor="share-contact">Contact *</Label>
                   <Input
                     id="share-contact"
                     className={inputStyle}
                     value={contact}
-                    onChange={(e) => setContact(e.target.value)}
-                    placeholder="Enter contact"
+                    inputMode="numeric"
+                    maxLength={10}
+                    onChange={(e) => {
+                      setContact(e.target.value.replace(/\D/g, '').slice(0, 10));
+                      clearFieldError('contact');
+                    }}
+                    placeholder="10-digit mobile number"
                   />
+                  {fieldErrors.contact ? (
+                    <p className="text-sm text-destructive">
+                      {fieldErrors.contact}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="share-address">Address</Label>
+                  <Label htmlFor="share-address">Address *</Label>
                   <Textarea
                     id="share-address"
                     className={inputStyle}
                     value={address}
-                    onChange={(e) => setAddress(e.target.value)}
+                    maxLength={200}
+                    onChange={(e) => {
+                      setAddress(e.target.value);
+                      clearFieldError('address');
+                    }}
                     placeholder="Enter address"
                     rows={3}
                   />
+                  {fieldErrors.address ? (
+                    <p className="text-sm text-destructive">
+                      {fieldErrors.address}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="grid gap-2">
-                  <Label>Date</Label>
+                  <Label>Date *</Label>
                   <DatePicker
                     value={selectedDate}
-                    onChange={(date) => setSelectedDate(date)}
+                    onChange={(date) => {
+                      setSelectedDate(date);
+                      clearFieldError('date');
+                    }}
                     className="w-full"
                     format="DD-MM-YYYY"
+                    disabledDate={disableShareWorkerDate}
+                    minDate={shareMinDate}
+                    maxDate={shareMaxDate}
+                    defaultPickerValue={dayjs()}
                   />
+                  <p className="text-xs text-muted-foreground">
+                    Only current month and next month are available.
+                  </p>
+                  {fieldErrors.date ? (
+                    <p className="text-sm text-destructive">{fieldErrors.date}</p>
+                  ) : null}
                 </div>
                 <div className="grid gap-2">
-                  <Label>Time</Label>
+                  <Label>Time *</Label>
                   <TimePicker
                     value={selectedTime}
-                    onChange={(time) => setSelectedTime(time)}
+                    onChange={(time) => {
+                      setSelectedTime(time);
+                      clearFieldError('time');
+                    }}
                     className="w-full"
                     format="HH:mm"
                   />
+                  {fieldErrors.time ? (
+                    <p className="text-sm text-destructive">{fieldErrors.time}</p>
+                  ) : null}
                 </div>
               </>
             ) : (
               <>
                 <div className="grid gap-2">
-                  <Label htmlFor="app-title">Title</Label>
+                  <Label htmlFor="app-title">Title *</Label>
                   <Input
                     id="app-title"
                     className={inputStyle}
                     value={appTitle}
-                    onChange={(e) => setAppTitle(e.target.value)}
+                    maxLength={100}
+                    onChange={(e) => {
+                      setAppTitle(e.target.value);
+                      clearFieldError('appTitle');
+                    }}
                     placeholder="Enter notification title"
                   />
+                  {fieldErrors.appTitle ? (
+                    <p className="text-sm text-destructive">
+                      {fieldErrors.appTitle}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="app-message">Message</Label>
+                  <Label htmlFor="app-message">Message *</Label>
                   <Textarea
                     id="app-message"
                     className={inputStyle}
                     value={appMessage}
-                    onChange={(e) => setAppMessage(e.target.value)}
+                    maxLength={500}
+                    onChange={(e) => {
+                      setAppMessage(e.target.value);
+                      clearFieldError('appMessage');
+                    }}
                     placeholder="Enter notification message"
                     rows={4}
                   />
+                  {fieldErrors.appMessage ? (
+                    <p className="text-sm text-destructive">
+                      {fieldErrors.appMessage}
+                    </p>
+                  ) : null}
                 </div>
               </>
             )}
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
+       
           <Button
             className="bg-[#115e59] hover:bg-[#0d4a46]"
             onClick={handleShare}
@@ -402,10 +508,11 @@ const ShareWorkersDialog: React.FC<ShareWorkersDialogProps> = ({
                 ? !whatsappCanShare || loadingJob
                 : !appCanSend || sending
             }
+            
           >
-            {(loadingJob || sending) && (
+            {(loadingJob || sending) ? (
               <CircularProgress size={16} sx={{ color: 'white', mr: 1 }} />
-            )}
+            ): <Send  className='h-[16px] w-[16px]' />}
             {notifyType === 'whatsapp' ? 'Send' : 'Send'}
           </Button>
         </DialogFooter>

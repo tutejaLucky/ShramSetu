@@ -1,5 +1,4 @@
 import { BellRing, Home, LogOut, Mail, User } from 'lucide-react';
-import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -45,7 +44,6 @@ interface Props {
 
 const MainLayout: React.FC<Props> = ({ children }) => {
   const navigate = useNavigate();
-  const { toast } = useToast();
   const dispatch = useDispatch<AppDispatch>();
   const { setToken } = useToken();
   const [open, setOpen] = useState<boolean>(false);
@@ -77,7 +75,7 @@ const MainLayout: React.FC<Props> = ({ children }) => {
     setToken({ token: null });
     dispatch(logout());
     navigate('/login', { replace: true });
-    toast({ description: 'Logged Out Successfully' });
+  
   };
 
   return (
@@ -102,16 +100,14 @@ const MainLayout: React.FC<Props> = ({ children }) => {
               </SidebarHeader>
               <aside className="flex-col mt-[20px] rounded-lg">
                 <nav className="grid grid-cols-3 gap-[10px] p-[10px]">
-                  {getLoggedInUserType() === 'admin' && (
-                    <NavLink
-                      to="/"
-                      className={NavlinkStyle}
-                      onClick={() => setOpen(false)}
-                    >
-                      <Home className="w-5 h-5" />
-                      Dashboard
-                    </NavLink>
-                  )}
+                  <NavLink
+                    to="/"
+                    className={NavlinkStyle}
+                    onClick={() => setOpen(false)}
+                  >
+                    <Home className="w-5 h-5" />
+                    Dashboard
+                  </NavLink>
                   {/* {getLoggedInUserType() === 'admin' && (
                     <NavLink
                       to="/company/list"

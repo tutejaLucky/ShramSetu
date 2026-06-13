@@ -162,7 +162,7 @@ const AddClient = (props: any) => {
                   label="Mobile Number"
                   type="text"
                   inputMode="numeric"
-                  maxLength={15}
+                  maxLength={10}
                   required
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
@@ -177,6 +177,7 @@ const AddClient = (props: any) => {
                   onChange={(e) => setPassword(e.target.value)}
                 />
        </div>
+         <div className="h-[2px] bg-muted my-2" />
               <div className="flex justify-between mt-4">
                 <Button
                   variant="outline"

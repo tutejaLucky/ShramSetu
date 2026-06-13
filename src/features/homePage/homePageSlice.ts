@@ -54,13 +54,33 @@ export interface AnalyticsMonthlyItem {
   totalApplications: number;
 }
 
+export interface AdminRecentClientItem {
+  week: string;
+  clientFirstName: string;
+  clientLastName: string;
+  clientEmail: string;
+  clientMobile: string;
+  companyName: string;
+  branchName: string;
+}
+
+export interface ClientRecentApplicationItem {
+  week: string;
+  empFirstName: string;
+  empLastName: string;
+  companyName: string;
+  jobTitle: string;
+  status: string;
+}
+
 export interface AnalyticsData {
   totalApplications: number;
-  applicationsLastMonth: number;
-  applicationsLastWeek: number;
+  totalClients: number;
+  totalActiveJobs: number;
   totalCompanies: number;
   totalWorkers: number;
   monthlyApplications: AnalyticsMonthlyItem[];
+  monthlyWorkers: AdminRecentClientItem[] | ClientRecentApplicationItem[];
 }
 
 interface HomePageState {
@@ -103,7 +123,9 @@ export const fetchAnalytics = createAsyncThunk<AnalyticsData, void>(
   'homePage/fetchAnalytics',
   async (_, { rejectWithValue }) => {
     try {
-      const response = await orshAxios.get<AnalyticsData>('/dashboard/getAnalytics');
+      const user = JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+     
+      const response = await orshAxios.get<AnalyticsData>('/dashboard/getAnalytics?type=' + user.type);
       return response.data;
     } catch (error) {
       return rejectWithValue('Failed to fetch analytics');

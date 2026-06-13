@@ -25,10 +25,12 @@ import { useToast } from '@/components/ui/use-toast';
 import { CircularProgress } from '@mui/material';
 import {
   validateForm,
-  forgotPasswordSchema,
+  forgotPasswordEmailSchema,
+  forgotPasswordMobileSchema,
   otpSchema,
   forgotPasswordNewPasswordSchema,
 } from '@/lib/validations';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { PasswordInput } from '@/components/ui/passwordInput';
 import { inputStyle } from '@/style/CustomStyles';
 
@@ -36,16 +38,29 @@ type Step = 'sendOtp' | 'enterOtpAndPassword' | 'done';
 
 const FORGOT_PW_STORAGE_KEY = 'forgotPassword_otpSent';
 
-function getStoredOtpStep(): { step: Step; userType: 'admin' | 'client'; userName: string } | null {
+type ContactMethod = 'email' | 'mobile';
+
+function getStoredOtpStep(): {
+  step: Step;
+  userType: 'admin' | 'client';
+  userName: string;
+  contactMethod: ContactMethod;
+} | null {
   try {
     const raw = sessionStorage.getItem(FORGOT_PW_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as { userType?: string; userName?: string };
+    const parsed = JSON.parse(raw) as {
+      userType?: string;
+      userName?: string;
+      contactMethod?: string;
+    };
     if (parsed?.userName && (parsed?.userType === 'admin' || parsed?.userType === 'client')) {
       return {
         step: 'enterOtpAndPassword',
         userType: parsed.userType as 'admin' | 'client',
         userName: String(parsed.userName).trim(),
+        contactMethod:
+          parsed.contactMethod === 'mobile' ? 'mobile' : 'email',
       };
     }
   } catch {
@@ -64,6 +79,9 @@ const ForgotPassword: React.FC = () => {
   const [userType, setUserType] = useState<'admin' | 'client'>(
     stored?.userType ?? 'client',
   );
+  const [contactMethod, setContactMethod] = useState<ContactMethod>(
+    stored?.contactMethod ?? 'email',
+  );
   const [userName, setUserName] = useState(stored?.userName ?? '');
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -74,7 +92,9 @@ const ForgotPassword: React.FC = () => {
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    const validation = validateForm(forgotPasswordSchema, { userName: userName.trim() });
+    const schema =
+      contactMethod === 'email' ? forgotPasswordEmailSchema : forgotPasswordMobileSchema;
+    const validation = validateForm(schema, { userName: userName.trim() });
     if (!validation.success) {
       toast({
         variant: 'destructive',
@@ -87,7 +107,7 @@ const ForgotPassword: React.FC = () => {
     if (sendOtp.fulfilled.match(result)) {
       sessionStorage.setItem(
         FORGOT_PW_STORAGE_KEY,
-        JSON.stringify({ userType, userName: userName.trim() }),
+        JSON.stringify({ userType, userName: userName.trim(), contactMethod }),
       );
       setStep('enterOtpAndPassword');
     }
@@ -146,9 +166,9 @@ const ForgotPassword: React.FC = () => {
             <CardTitle className="text-2xl text-slate-600">Forgot password</CardTitle>
             <CardDescription>
               {step === 'sendOtp' &&
-                'Select your account type and enter your email. We’ll send an OTP to your email.'}
+                'Select your account type, choose email or mobile, and we’ll send an OTP.'}
               {step === 'enterOtpAndPassword' &&
-                'Enter the OTP sent to your email, then set a new password.'}
+                `Enter the OTP sent to your ${contactMethod === 'email' ? 'email' : 'mobile'}, then set a new password.`}
               {step === 'done' && 'Your password has been changed. You can sign in with your new password.'}
             </CardDescription>
           </CardHeader>
@@ -178,14 +198,56 @@ const ForgotPassword: React.FC = () => {
                     </SelectContent>
                   </Select>
                 </div>
-                <LabeledField
-                  label="E-Mail / Phone Number"
-                  id="userName"
-                  type="text"
-                  required
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
-                />
+                <div className="grid gap-2 mb-[10px]">
+                  <Label className="text-sm font-medium text-slate-600">
+                    Receive OTP via
+                  </Label>
+                  <RadioGroup
+                    value={contactMethod}
+                    onValueChange={(value: ContactMethod) => {
+                      setContactMethod(value);
+                      setUserName('');
+                    }}
+                    className="flex gap-6"
+                  >
+                    <div className="flex items-center gap-2">
+                      <RadioGroupItem value="email" id="contact-email" />
+                      <Label htmlFor="contact-email" className="cursor-pointer font-normal">
+                        Email
+                      </Label>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <RadioGroupItem value="mobile" id="contact-mobile" />
+                      <Label htmlFor="contact-mobile" className="cursor-pointer font-normal">
+                        Mobile
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+                {contactMethod === 'email' ? (
+                  <LabeledField
+                    label="E-Mail"
+                    id="userName"
+                    type="email"
+                    required
+                    value={userName}
+                    onChange={(e) => setUserName(e.target.value)}
+                  />
+                ) : (
+                  <LabeledField
+                    label="Mobile Number"
+                    id="userName"
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="10-digit mobile number"
+                    required
+                    maxLength={10}
+                    value={userName}
+                    onChange={(e) =>
+                      setUserName(e.target.value.replace(/\D/g, '').slice(0, 10))
+                    }
+                  />
+                )}
                 <Button
                   type="submit"
                   className="w-full bg-[#115e59] hover:bg-[#0d4a46]"
@@ -208,7 +270,7 @@ const ForgotPassword: React.FC = () => {
             ) : (
               <form onSubmit={handleChangePassword} className="grid gap-[10px]">
                 <LabeledField
-                  label="OTP (sent to your email)"
+                  label={`OTP (sent to your ${contactMethod === 'email' ? 'email' : 'mobile'})`}
                   id="otp"
                   type="text"
                   inputMode="numeric"

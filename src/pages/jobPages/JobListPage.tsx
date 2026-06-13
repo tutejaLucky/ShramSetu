@@ -16,6 +16,8 @@ import { searchCompanies } from '@/features/admin/adminPageSlice';
 import { AlertDialogPopup } from '@/components/shared/AlertDialogPopup';
 import EditJobDialog from '@/components/shared/EditJobDialog';
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { jobFormSchema, type JobFormData } from '@/lib/validations';
 import { deleteJob, updatejobs } from '@/features/jobFeatures/jobsSlices';
 
 const JobListPage = () => {
@@ -43,25 +45,33 @@ const JobListPage = () => {
     { facility: 'Canteen', paid: 'no', provided: 'no' },
   ];
 
-  const form = useForm<JobRowData>({
-    defaultValues: {
-      jobTitle: '',
-      jobType: '',
-      company: '',
-      branch: '',
-      department: '',
-      designation: '',
-      minSalary: 0,
-      maxSalary: 0,
-      vacancy: 0,
-      experience: '',
-      jobStatus: '',
-      address: '',
-      skills: '',
-      qualification: '',
-      jobDescription: '',
-      facilities: defaultFacilities,
-    },
+  const jobFormDefaultValues: JobFormData = {
+    company: '',
+    branch: '',
+    address: '',
+    jobType: '',
+    designation: '',
+    department: '',
+    minSalary: 0,
+    maxSalary: 0,
+    vacancy: 0,
+    skills: '',
+    jobTitle: '',
+    jobLocationUrl: '',
+    qualification: '10th, 12th, Other',
+    experience: '',
+    jobStatus: '',
+    contactName: '',
+    contactMobile: '',
+    jobDescription: '',
+    facilities: defaultFacilities,
+  };
+
+  const form = useForm<JobFormData>({
+    resolver: zodResolver(jobFormSchema),
+    defaultValues: jobFormDefaultValues,
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
   });
 
   useEffect(() => {
@@ -95,14 +105,18 @@ const JobListPage = () => {
     [],
   );
 
-  const buildUpdatePayload = (job: JobRowData & { uniqueID?: string }, overrides?: Partial<JobRowData>) => {
-    const data:any = { ...job, ...overrides };
-    console.log(data,"data")
-    const jobId = String(job.uniqueID ?? job.id ?? job.jobID ?? (job as any).jobId ?? '');
+  const buildUpdatePayload = (
+    job: JobRowData & { uniqueID?: string },
+    overrides?: Partial<JobFormData>,
+  ) => {
+    const data: any = { ...job, ...overrides };
+    const jobId = String(
+      job.uniqueID ?? job.id ?? job.jobID ?? (job as any).jobId ?? '',
+    );
     return {
       uniqueID: jobId,
-      company: data.companyUID,
-      branch: data.branchId,
+      company: data.company ?? data.companyUID ?? '',
+      branch:  data.branchId ?? '',
       address: data.address,
       jobTitle: data.jobTitle ?? '',
       jobType: data.jobType ?? '',
@@ -115,7 +129,12 @@ const JobListPage = () => {
       jobStatus: data.jobStatus ?? '',
       skills: data.skills,
       qualification: data.qualification,
-      facilities: Array.isArray(data.facilities) ? data.facilities : data.facilities,
+      jobLocationUrl: data.jobLocationUrl ?? '',
+      contactName: data.contPerson ?? '',
+      contactMobile: data.contNumber ?? '',
+      facilities: Array.isArray(data.facilities)
+        ? data.facilities
+        : data.facilities,
     };
   };
 
@@ -207,7 +226,7 @@ const JobListPage = () => {
       jobTitle: job.jobTitle || '',
       jobType: job.jobType || '',
       company: companyId || '',
-      branch: (job as any).branch ?? '',
+      branch: String((job as any).branchId ?? ''),
       department: departmentId,
       designation: designationId,
       minSalary: job.minSalary || 0,
@@ -217,7 +236,10 @@ const JobListPage = () => {
       jobStatus: job.jobStatus || '',
       address: job.address ?? '',
       skills: job.skills || '',
-      qualification: job.qualification || '',
+      qualification: job.qualification || '10th, 12th, Other',
+      jobLocationUrl: (job as any).jobLocationUrl ?? '',
+      contactName: (job as any).contPerson ?? '',
+      contactMobile: (job as any).contNumber ?? '',
       facilities: facilitiesReset,
     });
     setIsEditDialogOpen(true);
@@ -268,7 +290,7 @@ const JobListPage = () => {
     }
   };
 
-  const handleSaveEdit = (data: JobRowData) => {
+  const handleSaveEdit = (data: JobFormData) => {
     if (!selectedJob) {
       toast({
         variant: 'destructive',
@@ -280,14 +302,30 @@ const JobListPage = () => {
     const jobId = String(selectedJob.uniqueID ?? selectedJob.id ?? '');
     if (!jobId) return;
 
-    const updatedJob = { ...selectedJob, ...data };
+    const raw = data.facilities ?? [];
+    const bus = raw.find((f) => f.facility === 'Bus');
+    const canteen = raw.find((f) => f.facility === 'Canteen');
+    const facilities: FacilityOption[] = [
+      {
+        facility: 'Bus',
+        paid: bus?.paid ?? 'no',
+        provided: bus?.provided ?? 'no',
+      },
+      {
+        facility: 'Canteen',
+        paid: canteen?.paid ?? 'no',
+        provided: canteen?.provided ?? 'no',
+      },
+    ];
+
+    const updatedJob = { ...selectedJob, ...data, facilities };
     setJobs((prevJobs) =>
       prevJobs.map((job) =>
         job.jobID === jobId || job.id === jobId ? updatedJob : job,
       ),
     );
 
-    const payload = buildUpdatePayload(selectedJob, data);
+    const payload = buildUpdatePayload(selectedJob, { ...data, facilities });
     callUpdateJobApi(payload, {
       onSuccess: () => {
         setIsEditDialogOpen(false);

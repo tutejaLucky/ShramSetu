@@ -116,7 +116,7 @@ const AddBranch = () => {
     };
     dispatch(addBranch(payload)).then((response: any) => {
       if (response?.payload?.success) {
-        toast({ title: 'Success', description: response.payload.message });
+        toast({ title: 'Branch Created!!', description: response.payload.message });
         setSelectedCompany('');
         setBranchName('');
         setEmail('');
@@ -143,7 +143,7 @@ const AddBranch = () => {
     <div className="ag-theme-quartz h-[calc(100vh-70px)] p-4 overflow-auto">
       <Card className="max-w-4xl">
         <CardHeader>
-          <CardTitle>Add Branch</CardTitle>
+          <CardTitle>Create Branch</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-2">

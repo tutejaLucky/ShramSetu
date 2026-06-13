@@ -9,11 +9,12 @@ import {
 import { AppDispatch, RootState } from '@/store';
 import Loading from '@/components/reusable/Loading';
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -33,7 +34,7 @@ const ClientUserPage: React.FC = () => {
     };
   }, []);
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<any | null>(null);
 
   const [firstName, setFirstName] = useState('');
@@ -67,8 +68,8 @@ const ClientUserPage: React.FC = () => {
     setConfirmPassword('');
   }, [selectedClient]);
 
-  const closeDrawer = () => {
-    setDrawerOpen(false);
+  const closeDialog = () => {
+    setDialogOpen(false);
     setSelectedClient(null);
     setSetNewPasswordFlag(false);
     setNewPassword('');
@@ -132,7 +133,7 @@ const ClientUserPage: React.FC = () => {
       ).unwrap();
 
       await dispatch(fetchClientList());
-      closeDrawer();
+      closeDialog();
     } catch {
       // Errors are toasted in thunks.
     } finally {
@@ -151,29 +152,26 @@ const ClientUserPage: React.FC = () => {
         suppressCellFocus={true}
         onRowClicked={(event) => {
           setSelectedClient(event?.data ?? null);
-          setDrawerOpen(true);
+          setDialogOpen(true);
         }}
       />
 
-      <Sheet
-        open={drawerOpen}
+      <Dialog
+        open={dialogOpen}
         onOpenChange={(open) => {
-          if (!open) closeDrawer();
-          else setDrawerOpen(open);
+          if (!open) closeDialog();
+          else setDialogOpen(open);
         }}
       >
-        <SheetContent
-          side="right"
-          className="w-[520px] max-w-[92vw] p-0 flex flex-col"
-          onInteractOutside={(e: any) => e.preventDefault()}
+        <DialogContent
+          className="w-full max-w-[520px] p-0 flex flex-col gap-0 max-h-[90vh] overflow-hidden"
+          onInteractOutside={(e) => e.preventDefault()}
         >
-          <SheetHeader className="flex-shrink-0 border-b px-6 py-4 bg-slate-50/80 flex items-start justify-between">
-            <div>
-              <SheetTitle className="text-lg font-semibold text-slate-800">
-                Client Details
-              </SheetTitle>
-            </div>
-          </SheetHeader>
+          <DialogHeader className="flex-shrink-0 border-b px-6 py-4 bg-slate-50/80">
+            <DialogTitle className="text-lg font-semibold text-slate-800">
+              Client Details
+            </DialogTitle>
+          </DialogHeader>
 
           <div className="flex-1 overflow-y-auto px-6 py-4">
             {!selectedClient ? (
@@ -299,22 +297,20 @@ const ClientUserPage: React.FC = () => {
             )}
           </div>
 
-          <div className="flex-shrink-0 border-t px-6 py-4 bg-white">
-            <div className="flex items-center justify-between gap-3">
-              <Button variant="outline" onClick={closeDrawer} disabled={saving}>
-                Cancel
-              </Button>
-              <Button
-                className="bg-[#115e59] hover:bg-[#0d4a46]"
-                onClick={handleUpdateClient}
-                disabled={!selectedClient || saving}
-              >
-                {saving ? 'Saving...' : 'Save Changes'}
-              </Button>
-            </div>
-          </div>
-        </SheetContent>
-      </Sheet>
+          <DialogFooter className="flex-shrink-0 border-t px-6 py-4 bg-white sm:justify-between">
+            <Button variant="outline" onClick={closeDialog} disabled={saving}>
+              Cancel
+            </Button>
+            <Button
+              className="bg-[#115e59] hover:bg-[#0d4a46]"
+              onClick={handleUpdateClient}
+              disabled={!selectedClient || saving}
+            >
+              {saving ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

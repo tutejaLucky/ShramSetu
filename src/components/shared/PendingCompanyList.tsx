@@ -54,9 +54,10 @@ const PendingCompanyList = () => {
   const [newCompany, setNewCompany] = useState('');
   const [selectedCount, setSelectedCount] = useState(0);
   const [selectedUserKey, setSelectedUserKey] = useState<string | null>(null);
-  const [workerDetails, setWorkerDetails] = useState<Record<string, unknown> | null>(
-    null,
-  );
+  const [workerDetails, setWorkerDetails] = useState<Record<
+    string,
+    unknown
+  > | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
 
@@ -171,23 +172,23 @@ const PendingCompanyList = () => {
   const columnDefs = useMemo<ColDef[]>(
     () => [
       {
-  headerName: '',
-  width: 50,
-  checkboxSelection: true,
-  headerCheckboxSelection: true,
-  suppressMenu: true,
-  sortable: false,
-  filter: false,
-},
-// Index column
-{
-  headerName: '#',
-  maxWidth: 70,
-  valueGetter: (params: any) => params.node.rowIndex + 1,
-    suppressMenu: true,
-  sortable: false,
-  filter: false,
-},
+        headerName: '',
+        width: 50,
+        checkboxSelection: true,
+        headerCheckboxSelection: true,
+        suppressMenu: true,
+        sortable: false,
+        filter: false,
+      },
+      // Index column
+      {
+        headerName: '#',
+        maxWidth: 70,
+        valueGetter: (params: any) => params.node.rowIndex + 1,
+        suppressMenu: true,
+        sortable: false,
+        filter: false,
+      },
       {
         headerName: 'Company Name',
         field: 'name',
@@ -319,12 +320,14 @@ const PendingCompanyList = () => {
                 </SelectTrigger>
                 <SelectContent>
                   {[
+                      { value: 'other', text: 'Other' },
                     ...(companies || []),
-                    { value: 'other', text: 'Other' },
+                  
                   ].map((company: any) => (
                     <SelectItem
                       key={company.value || company.companyID}
                       value={(company.value || company.companyID)?.toString()}
+                      className={`${company.value === "other" ? "text-gray-900 font-semibold" : "" }`}
                     >
                       {company.text || company.name}
                     </SelectItem>
@@ -376,7 +379,6 @@ const PendingCompanyList = () => {
         </DialogContent>
       </Dialog>
 
-      {selectedUserKey && (
         <WorkerDetails
           showEdit
           worker={workerDetails}
@@ -400,7 +402,7 @@ const PendingCompanyList = () => {
           detailsLoading={detailsLoading}
           title="User Details"
         />
-      )}
+  
     </div>
   );
 };

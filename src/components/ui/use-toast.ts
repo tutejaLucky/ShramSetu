@@ -140,8 +140,23 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">
 
+const SUCCESS_PATTERN =
+  /\b(success|created|granted|updated|saved|logged out successfully)\b/i
+
+function resolveToastVariant(props: Toast): Toast["variant"] {
+  if (props.variant) return props.variant
+  const title = typeof props.title === "string" ? props.title : ""
+  const description =
+    typeof props.description === "string" ? props.description : ""
+  if (SUCCESS_PATTERN.test(`${title} ${description}`)) {
+    return "success"
+  }
+  return "default"
+}
+
 function toast({ ...props }: Toast) {
   const id = genId()
+  const variant = resolveToastVariant(props)
 
   const update = (props: ToasterToast) =>
     dispatch({
@@ -154,6 +169,7 @@ function toast({ ...props }: Toast) {
     type: "ADD_TOAST",
     toast: {
       ...props,
+      variant,
       id,
       open: true,
       onOpenChange: (open) => {

@@ -80,9 +80,8 @@ const EmployeeData: React.FC = () => {
 
   return (
     <>
-      {/* <Sidebar open={open} onOpenChange={setOpen}>
-        <SidebarContent className='min-w-[50%] p-0'> */}
-          {selectedEmpId && (
+     
+        
             <WorkerDetails
               worker={selectedEmpId}
               toggleDetails={toggleShowDetails}
@@ -95,15 +94,10 @@ const EmployeeData: React.FC = () => {
                 }
               }}
             />
-          )}
-        {/* </SidebarContent>
-      </Sidebar> */}
+      
+    
 
-      {/* {selectedEmpId && (
-          <div className="absolute top-0 right-0 w-1/2 h-[calc(100vh-70px)] bg-white border-l border-gray-200">
-           
-          </div>
-        )} */}
+  
       <div className="grid grid-cols-[350px_1fr]">
         {loading && <Loading />}
         <div className="h-[calc(100vh-70px)] overflow-hidden border-r">
@@ -194,48 +188,7 @@ const EmployeeData: React.FC = () => {
             </Accordion>
           </div>
           {loading && <Loading />}
-          {/* <div className="bg-[#e0f2f1] h-[150px] w-full">
-            <div className="h-[100px]">
-              <div className="h-[50px] flex gap-[10px] items-center p-[10px]">
-                <input
-                  type="checkbox"
-                  checked={excludePreviousIndustry}
-                  onChange={(e) => setExcludePreviousIndustry(e.target.checked)}
-                  className="form-checkbox"
-                />
-                <Label htmlFor="1" className="text-[13px] font-[400]">
-                  Exclude workers who are not working anymore in your interested
-                  industry but has a past experience.
-                </Label>
-              </div>
-              <Separator />
-              <div className="h-[50px] flex gap-[10px] items-center p-[10px]">
-                <input
-                  type="checkbox"
-                  checked={excludePreviousCompany}
-                  onChange={(e) => setExcludePreviousCompany(e.target.checked)}
-                  className="form-checkbox"
-                />
-                <Label htmlFor="2" className="text-[13px] font-[400]">
-                  Exclude workers who are not working anymore in your interested
-                  company but has a past experience.
-                </Label>
-              </div>
-            </div>
-            <div className="h-[50px] flex items-center gap-[10px] p-[10px]">
-              <Input
-                type="number"
-                placeholder="Data limit"
-                className="bg-white"
-              />
-              <Button
-                className="bg-[#115e59] shadow-sm hover:bg-[#0d4a46] shadow-neutral-500"
-                onClick={handleSubmit}
-              >
-                Fetch
-              </Button>
-            </div>
-          </div> */}
+    
         </div>
         <div className="relative">
           <div

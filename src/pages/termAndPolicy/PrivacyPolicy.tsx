@@ -1,3 +1,5 @@
+import GrievanceComplaintForm from './GrievanceComplaintForm';
+
 const PrivacyPolicy = () => {
   return (
     <div className="w-full max-h-[calc(100vh-60px)] overflow-y-auto">
@@ -949,83 +951,7 @@ const PrivacyPolicy = () => {
               and confidentially.
             </p>
 
-            <div className="bg-neutral-50 border border-neutral-200 p-6 rounded-lg mt-4 shadow-sm">
-              <p className="font-semibold text-teal-600 mb-4">Personal Information:</p>
-              <div className="space-y-3 text-slate-600">
-                <div>
-                  <p className="font-medium mb-1">Full Name:</p>
-                  <div className="h-8 border-b border-neutral-300"></div>
-                </div>
-                <div>
-                  <p className="font-medium mb-1">Email Address:</p>
-                  <div className="h-8 border-b border-neutral-300"></div>
-                </div>
-                <div>
-                  <p className="font-medium mb-1">Phone Number:</p>
-                  <div className="h-8 border-b border-neutral-300"></div>
-                </div>
-                <div>
-                  <p className="font-medium mb-1">Address:</p>
-                  <div className="h-8 border-b border-neutral-300"></div>
-                </div>
-                <div>
-                  <p className="font-medium mb-1">Filed by (Self or legal heir):</p>
-                  <div className="h-8 border-b border-neutral-300"></div>
-                </div>
-              </div>
-
-              <p className="font-semibold text-teal-600 mb-4 mt-6">Details of Grievance:</p>
-              <div className="space-y-3 text-slate-600">
-                <div>
-                  <p className="font-medium mb-1">Date of Incident:</p>
-                  <div className="h-8 border-b border-neutral-300"></div>
-                </div>
-                <div>
-                  <p className="font-medium mb-1">Nature of Grievance (e.g., unauthorised access, data breach, misuse of Personal Data):</p>
-                  <div className="h-8 border-b border-neutral-300"></div>
-                </div>
-                <div>
-                  <p className="font-medium mb-1">Description of Grievance (please provide as much detail as possible):</p>
-                  <div className="h-20 border border-neutral-300 rounded p-2"></div>
-                </div>
-                <div>
-                  <p className="font-medium mb-1">Any supporting evidence or documentation (if available):</p>
-                  <div className="h-20 border border-neutral-300 rounded p-2"></div>
-                </div>
-              </div>
-
-              <p className="font-semibold text-teal-600 mb-4 mt-6">Resolution Expectations:</p>
-              <div className="space-y-3 text-slate-600">
-                <div>
-                  <p className="font-medium mb-1">Desired Outcome or Resolution:</p>
-                  <div className="h-20 border border-neutral-300 rounded p-2"></div>
-                </div>
-                <div>
-                  <p className="font-medium mb-1">Contact details for Communication:</p>
-                  <div className="h-8 border-b border-neutral-300"></div>
-                </div>
-              </div>
-
-              <p className="font-semibold text-teal-600 mb-4 mt-6">Declaration:</p>
-              <p className="text-slate-600 mb-4">
-                I hereby declare that the information provided above is true and accurate to the best of my knowledge. I
-                understand that providing false information may result in the dismissal of my grievance.
-              </p>
-              <p className="text-slate-600 mb-4">
-                By submitting this form, I consent to the processing of the personal information provided solely for the
-                purpose of investigating and resolving the grievance.
-              </p>
-              <div className="space-y-3 text-slate-600 mt-4">
-                <div>
-                  <p className="font-medium mb-1">Signature:</p>
-                  <div className="h-8 border-b border-neutral-300"></div>
-                </div>
-                <div>
-                  <p className="font-medium mb-1">Date:</p>
-                  <div className="h-8 border-b border-neutral-300"></div>
-                </div>
-              </div>
-            </div>
+            <GrievanceComplaintForm />
           </div>
         </section>
       </div>

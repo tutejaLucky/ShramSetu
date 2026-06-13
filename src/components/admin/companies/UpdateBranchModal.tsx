@@ -105,7 +105,7 @@ const UpdateBranchModal = (props: any) => {
     if (!validation.success) {
       toast({
         variant: 'destructive',
-        title: 'Error',
+        title: 'Invalid form',
         description: validation.message,
       });
       return;
@@ -113,7 +113,7 @@ const UpdateBranchModal = (props: any) => {
     if (props?.updatingBranch !== null) {
       dispatch(branchUpdate(payload)).then((response: any) => {
         if (response.payload.success) {
-          toast({ title: 'Success!!', description: response.payload.message });
+          toast({ title: 'Branch Updated!!', description: response.payload.message });
           props.hide();
           handleEmpty();
         } else {
@@ -127,7 +127,7 @@ const UpdateBranchModal = (props: any) => {
     } else {
       dispatch(addBranch(payload)).then((response: any) => {
         if (response.payload.success) {
-          toast({ title: 'Success!!', description: response.payload.message });
+          toast({ title: 'Branch Created!!', description: response.payload.message });
           props.hide();
           handleEmpty();
         } else {
@@ -180,15 +180,15 @@ const UpdateBranchModal = (props: any) => {
         <DialogHeader>
           <DialogTitle>
             {props?.updatingBranch
-              ? `Edit Branch${props?.companyName ? ` – ${props.companyName}` : ''}`
-              : 'Add Branch'}
+              ? `Update Branch${props?.companyName ? ` – ${props.companyName}` : ''}`
+              : 'Create Branch'}
           </DialogTitle>
         </DialogHeader>
 
         <div>
           <div className="grid grid-cols-2 gap-[20px] mt-4">
             <LabeledField
-              label="Branch Name"
+              label="Branch"
               required
               value={branchName}
               onChange={(e) => setBranchName(e.target.value)}
@@ -206,7 +206,7 @@ const UpdateBranchModal = (props: any) => {
               label="Contact"
               type="text"
               inputMode="numeric"
-              maxLength={15}
+              maxLength={10}
               required
               value={mobile}
               onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
@@ -218,7 +218,10 @@ const UpdateBranchModal = (props: any) => {
               label="GST Number"
               required
               value={gstNo}
-              onChange={(e) => setGstNo(e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value.trim().toUpperCase();
+                setGstNo(value);
+              }}
             />
             <SelectWithLabel
               label="Industry"

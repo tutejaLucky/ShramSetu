@@ -28,22 +28,26 @@ import { useNavigate } from 'react-router-dom';
 import type { AgGridReact as AgGridReactType } from 'ag-grid-react';
 const { RangePicker } = DatePicker;
 
+function excelCell(value: unknown): string {
+  const text = value == null ? '' : String(value).trim();
+  return isPlaceholderDisplayValue(text) ? '' : text;
+}
+
+/** Match visible AgGrid columns in ListWorkerTable */
 function workerToExcelRow(
   worker: any,
 ): Record<string, string | number | undefined> {
+  const fullName = `${worker.empFirstName ?? ''} ${worker.empLastName ?? ''}`.trim();
   return {
-    'Employee ID': worker.employeeID ?? worker.empId ?? '',
-    'First Name': worker.empFirstName ?? worker.firstName ?? '',
-    'Last Name': worker.empLastName ?? worker.lastName ?? '',
-    Phone: worker.empMobile ?? worker.mobile ?? '',
-    'E-mail': worker.empEmail ?? worker.email ?? '',
-    DOB: worker.empDOB ?? worker.DOB ?? '',
-    'Inserted At': worker.empInsertedAt ?? worker.insertedAt ?? '',
-    Gender: worker.gender ?? worker.empGender ?? '',
-    'Blood Group': worker.bloodGroup ?? worker.empBloodGroup ?? '',
-    'Aadhaar No': worker.aadhaarNo ?? worker.empAadhaarNo ?? '',
-    Company: worker.companyName ?? worker.company ?? '',
-    Branch: worker.branchName ?? worker.branch ?? '',
+    'Full Name': excelCell(fullName),
+    Phone: excelCell(worker.empMobile),
+    'E-mail': excelCell(worker.empEmail),
+    DOB: excelCell(worker.empDOB),
+    Gender: excelCell(worker.empGender),
+    Aadhar: excelCell(worker.adhaar),
+    Department: excelCell(worker.empDepartment),
+    Designation: excelCell(worker.empDesignation),
+    InsertedAt: excelCell(worker.empInsertedAt),
   };
 }
 
@@ -178,7 +182,7 @@ const ListWorker: React.FC = () => {
 
 
   const handleDownloadExcel = () => {
-    if (!workers?.length) {
+    if (!formattedWorkers.length) {
       toast({
         variant: 'destructive',
         title: 'No data',
@@ -186,7 +190,7 @@ const ListWorker: React.FC = () => {
       });
       return;
     }
-    const rows = workers.map(workerToExcelRow);
+    const rows = formattedWorkers.map(workerToExcelRow);
     const worksheet = XLSX.utils.json_to_sheet(rows);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Employees');
@@ -194,7 +198,7 @@ const ListWorker: React.FC = () => {
     XLSX.writeFile(workbook, fileName);
     toast({
       title: 'Downloaded',
-      description: `Exported ${workers.length} employee(s) to ${fileName}`,
+      description: `Exported ${formattedWorkers.length} employee(s) to ${fileName}`,
     });
   };
 
@@ -247,7 +251,7 @@ const ListWorker: React.FC = () => {
             variant="outline"
             className="gap-2 h-8"
             onClick={handleDownloadExcel}
-            disabled={!workers?.length}
+            disabled={!formattedWorkers.length}
           >
             <Download className="h-4 w-4" />
             Download Excel
@@ -298,7 +302,7 @@ const ListWorker: React.FC = () => {
           suppressCellFocus={true}
         />
 
-        {selectedEmpId && (
+      
           <WorkerDetails
             showEdit
             worker={workerDetails}
@@ -321,7 +325,7 @@ const ListWorker: React.FC = () => {
             detailsLoading={detailsLoading}
             handleStatus={handleStatus}
           />
-        )}
+ 
       </div>
       {isDialogOpen && (
         <FileUploadDialog onClose={() => setDialogOpen(false)} />
