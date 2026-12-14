@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '@/app/auth';
 import { Shell } from '@/app/Shell';
-import { PageSkeleton } from '@/app/PageSkeleton';
+import { Splash } from '@/app/Splash';
 import { EmptyState } from '@/components/states';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
@@ -82,11 +82,11 @@ function EmployerRoutes() {
 function Gate() {
   const { status, user } = useAuth();
   if (status === 'loading') {
-    return <div className="flex min-h-screen items-center justify-center"><img src="/brand-mark.svg" alt="Loading" width="64" height="44" className="animate-pulse" /></div>;
+    return <Splash />;
   }
   if (status === 'signedOut' || !user) {
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<Splash />}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
@@ -100,7 +100,7 @@ function Gate() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<div className="p-8"><PageSkeleton /></div>}>
+      <Suspense fallback={<Splash />}>
         <Gate />
       </Suspense>
     </BrowserRouter>

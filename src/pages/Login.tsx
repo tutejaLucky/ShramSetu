@@ -41,11 +41,11 @@ export default function Login() {
         <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full border-[40px] border-white/10" />
         <div className="absolute -bottom-32 left-1/3 h-80 w-80 rounded-full border-[30px] border-white/10" />
         <div className="relative flex items-center gap-3">
-          <span className="flex h-11 w-14 items-center justify-center rounded-xl bg-white"><img src="/brand-mark.svg" alt="" width="36" height="25" /></span>
+          <img src="/brand-art-96.png" alt="" width="44" height="44" className="rounded-xl bg-white" />
           <span className="text-xl font-bold">Shram Setu</span>
         </div>
         <div className="relative my-auto max-w-md">
-          <img src="/brand-art.webp" alt="" width="168" height="168" className="mb-8 rounded-[28px] bg-white p-2 shadow-2xl" />
+          <img src="/brand-art-192.webp" alt="" width="168" height="168" className="mb-8 animate-fade-in rounded-[36px] bg-white shadow-2xl ring-8 ring-white/15" />
           <h1 className="text-4xl font-bold leading-tight">Hire faster.<br />Manage every job in one place.</h1>
           <p className="mt-4 text-lg text-white/85">The panel for Shram Setu admins and employers: review jobs, find workers, and track applicants.</p>
           <ul className="mt-8 space-y-3 text-white/90">
@@ -61,7 +61,7 @@ export default function Login() {
       <div className="flex items-center justify-center px-5 py-10 sm:px-10">
         <div className="w-full max-w-sm animate-fade-in">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <img src="/brand-art.webp" alt="" width="52" height="52" className="rounded-xl" />
+            <img src="/brand-art-96.png" alt="" width="52" height="52" className="rounded-xl" />
             <div><p className="text-lg font-bold">Shram Setu</p><p className="text-sm text-muted-foreground">Admin and employer panel</p></div>
           </div>
           <h2 className="text-2xl font-bold tracking-tight">Welcome back</h2>

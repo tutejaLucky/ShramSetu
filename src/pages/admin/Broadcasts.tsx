@@ -123,7 +123,7 @@ export default function Broadcasts() {
           <p className="mb-2 text-sm font-semibold text-muted-foreground">Preview</p>
           <div className="rounded-[28px] bg-gradient-to-b from-[#0B1314] to-[#16302f] p-4 shadow-lift">
             <div className="rounded-2xl bg-white/95 p-3.5">
-              <div className="flex items-center gap-2 text-[11px] text-neutral-500"><img src="/brand-mark.svg" alt="" width="16" height="11" />Shram Setu · now</div>
+              <div className="flex items-center gap-2 text-[11px] text-neutral-500"><img src="/brand-art-96.png" alt="" width="16" height="16" className="rounded" />Shram Setu · now</div>
               <p className="mt-1.5 text-sm font-semibold text-neutral-900">{title || 'Title'}</p>
               <p className="text-sm text-neutral-600">{body || 'Your message shows here.'}</p>
               {image && <img src={image.url} alt="" className="mt-2 max-h-40 w-full rounded-lg object-cover" />}
