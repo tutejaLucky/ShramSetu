@@ -1,31 +1,26 @@
-import ReactDOM from 'react-dom/client';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
+import { AuthProvider } from '@/app/auth';
+import { queryClient } from '@/app/queries';
+import { ToastProvider } from '@/components/ui/toast';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { ErrorBoundary } from '@/app/ErrorBoundary';
 import './index.css';
-import { Provider } from 'react-redux';
-import { store } from './store';
-import { ConfigProvider } from 'antd';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  
-  <Provider store={store}>
-    <ConfigProvider
-      theme={{
-        token: {
-          colorBorder: "#d1d5db",
-          colorPrimary: "#14b8a6",
-        },
-        components: {
-          DatePicker: {
-            activeBorderColor: "#14b8a6",
-            cellRangeBorderColor: "#f0f0f0",
-            cellHoverWithRangeBg: "#f0f0f0",
-            cellHoverBg: "#f0f0f0",
-            hoverBorderColor: "#d1d5db",
-            activeShadow: "0 0 0 0 rgba(5, 145, 255, 0.1)",
-          },
-        },
-      }}
-    >
-    <App /></ConfigProvider>
-  </Provider>,
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>
+          <TooltipProvider>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </TooltipProvider>
+        </ToastProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
+  </StrictMode>,
 );

@@ -1,53 +1,26 @@
-import * as React from "react"
-import * as TabsPrimitive from "@radix-ui/react-tabs"
+import { cn } from '@/lib/utils';
 
-import { cn } from "@/lib/utils"
+export interface TabItem<T extends string> { value: T; label: string; count?: number }
 
-const Tabs = TabsPrimitive.Root
-
-const TabsList = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.List
-    ref={ref}
-    className={cn(
-      "inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
-      className
-    )}
-    {...props}
-  />
-))
-TabsList.displayName = TabsPrimitive.List.displayName
-
-const TabsTrigger = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow",
-      className
-    )}
-    {...props}
-  />
-))
-TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
-
-const TabsContent = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Content
-    ref={ref}
-    className={cn(
-      "mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-      className
-    )}
-    {...props}
-  />
-))
-TabsContent.displayName = TabsPrimitive.Content.displayName
-
-export { Tabs, TabsList, TabsTrigger, TabsContent }
+/** Segmented filter (single choice). Light and keyboard friendly (radio group semantics). */
+export function Segmented<T extends string>({ items, value, onChange, className, label }: {
+  items: TabItem<T>[]; value: T; onChange: (v: T) => void; className?: string; label: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className={cn('scrollbar-thin inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-muted p-1', className)}>
+      {items.map((t) => {
+        const on = t.value === value;
+        return (
+          <button key={t.value} type="button" role="radio" aria-checked={on} onClick={() => onChange(t.value)}
+            className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
+              on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+            {t.label}
+            {t.count != null && (
+              <span className={cn('rounded-full px-1.5 text-xs tabular-nums', on ? 'bg-primary-soft text-accent-foreground' : 'bg-background/70')}>{t.count}</span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
