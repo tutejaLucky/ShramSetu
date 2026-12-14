@@ -17,6 +17,20 @@ npm run build        # production build in dist/
 
 On Vercel, `vercel.json` sends `/api/*` to `https://shramsetu-api.mscorpres.com`, so the backend needs no CORS setup.
 
+## Deploy to Vercel (repo stays private)
+
+Vercel's free plan blocks Git deploys of a private repo when the commit author is not the Vercel account owner.
+So the panel is deployed from your computer instead (the built files only, from a folder outside the repo):
+
+```bash
+npx vercel login          # once, with the Vercel account
+npx vercel link           # once, pick or create the project
+npm run deploy            # build and deploy to production
+npm run deploy:preview    # build and deploy a preview link
+```
+
+In the Vercel project settings, turn off the Git connection (Settings → Git → Disconnect) so pushes do not start failing deploys.
+
 ## Logins
 
 Admins and employers log in with email or mobile number and password, or with an email code.

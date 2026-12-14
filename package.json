@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint src --ext ts,tsx --max-warnings 0",
     "preview": "vite preview",
-    "icons": "node tools/gen-icons.mjs"
+    "icons": "node tools/gen-icons.mjs",
+    "deploy": "node tools/deploy.mjs",
+    "deploy:preview": "node tools/deploy.mjs --preview"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.1",
