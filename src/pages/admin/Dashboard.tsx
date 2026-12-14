@@ -12,6 +12,8 @@ import { useAuth } from '@/app/auth';
 import { get } from '@/lib/api';
 import { ago, num, salary } from '@/lib/format';
 import type { AdminStats, Job, NameCount } from '@/lib/types';
+import { HUE, cycleHue } from '@/lib/palette';
+import { cn } from '@/lib/utils';
 
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 
@@ -32,19 +34,19 @@ export default function AdminDashboard() {
         <>
           {/* Things that need someone to act */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Jobs to review" value={s?.pendingJobApprovals} icon="FactCheck" tone={s?.pendingJobApprovals ? 'warning' : 'positive'} loading={stats.isLoading}
+            <StatCard label="Jobs to review" value={s?.pendingJobApprovals} icon="FactCheck" tone="orange" alert={Boolean(s?.pendingJobApprovals)} loading={stats.isLoading}
               to="/jobs/review" hint={s?.pendingJobApprovals ? 'Waiting for approval' : 'All caught up'} />
-            <StatCard label="ID checks waiting" value={s?.pendingVerifications} icon="VerifiedUser" tone={s?.pendingVerifications ? 'warning' : 'positive'} loading={stats.isLoading}
+            <StatCard label="ID checks waiting" value={s?.pendingVerifications} icon="VerifiedUser" tone="indigo" alert={Boolean(s?.pendingVerifications)} loading={stats.isLoading}
               to="/verifications" hint="Workers and employers" />
-            <StatCard label="Open complaints" value={s?.openComplaints} icon="ReportProblem" tone={s?.openComplaints ? 'negative' : 'positive'} loading={stats.isLoading}
+            <StatCard label="Open complaints" value={s?.openComplaints} icon="ReportProblem" tone="rose" alert={Boolean(s?.openComplaints)} loading={stats.isLoading}
               to="/complaints" hint="Not yet resolved" />
-            <StatCard label="Applications today" value={s?.applicationsToday} icon="HowToReg" loading={stats.isLoading} hint="Since midnight (IST)" />
+            <StatCard label="Applications today" value={s?.applicationsToday} icon="HowToReg" tone="sky" loading={stats.isLoading} hint="Since midnight (IST)" />
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            <StatCard label="Live jobs" value={s?.activeJobs} icon="Work" tone="positive" loading={stats.isLoading} to="/jobs" />
-            <StatCard label="Workers" value={s?.workers} icon="Engineering" tone="neutral" loading={stats.isLoading} to="/workers" />
-            <StatCard label="Employers" value={s?.companies} icon="Business" tone="neutral" loading={stats.isLoading} to="/companies" />
+            <StatCard label="Live jobs" value={s?.activeJobs} icon="Work" tone="emerald" loading={stats.isLoading} to="/jobs" />
+            <StatCard label="Workers" value={s?.workers} icon="Engineering" tone="blue" loading={stats.isLoading} to="/workers" />
+            <StatCard label="Employers" value={s?.companies} icon="Business" tone="violet" loading={stats.isLoading} to="/companies" />
           </div>
         </>
       )}
@@ -66,7 +68,7 @@ export default function AdminDashboard() {
                   {pending.data.slice(0, 5).map((j) => (
                     <li key={j.id}>
                       <Link to={`/jobs/review?job=${j.id}`} className="flex items-center gap-3 rounded-lg px-3 py-3 hover:bg-accent/60">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning"><Icon name="Work" /></span>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600"><Icon name="Work" /></span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-medium">{j.title}</p>
                           <p className="truncate text-sm text-muted-foreground">{j.company.name} · {j.city} · {salary(j.salaryMin, j.salaryMax, j.salaryPeriod)}</p>
@@ -87,9 +89,9 @@ export default function AdminDashboard() {
           <CardBody>
             {stats.isLoading ? <Skeleton className="h-32" /> : s && (
               <Donut label="accounts" parts={[
-                { name: 'Workers', value: s.workers, color: '#00B0A8' },
-                { name: 'Employers', value: s.companies, color: '#16C1CD' },
-                { name: 'Admins', value: Math.max(0, s.totalUsers - s.workers - s.companies), color: '#A9CFCB' },
+                { name: 'Workers', value: s.workers, color: HUE.blue.hex },
+                { name: 'Employers', value: s.companies, color: HUE.violet.hex },
+                { name: 'Admins', value: Math.max(0, s.totalUsers - s.workers - s.companies), color: HUE.amber.hex },
               ]} />
             )}
           </CardBody>
@@ -110,7 +112,7 @@ export default function AdminDashboard() {
           <CardHeader><div><CardTitle>Top cities</CardTitle><CardDescription>Workers per city</CardDescription></div></CardHeader>
           <CardBody>
             {summary.isLoading ? <div className="space-y-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-7" />)}</div>
-              : summary.data?.cities.length ? <RankBars data={summary.data.cities.slice(0, 7).map((x) => ({ name: x.name, value: x.workers }))} />
+              : summary.data?.cities.length ? <RankBars offset={3} data={summary.data.cities.slice(0, 7).map((x) => ({ name: x.name, value: x.workers }))} />
               : <EmptyState icon="LocationOn" title="No cities yet" className="py-8" />}
           </CardBody>
         </Card>
@@ -119,9 +121,9 @@ export default function AdminDashboard() {
           <CardBody>
             {reports.isLoading ? <div className="space-y-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-6" />)}</div> : (
               <dl className="divide-y">
-                {reports.data?.map((r) => (
+                {reports.data?.map((r, i) => (
                   <div key={r.label} className="flex items-center justify-between py-2.5 text-sm">
-                    <dt className="text-muted-foreground">{r.label}</dt><dd className="font-semibold tabular-nums">{num(r.value)}</dd>
+                    <dt className="flex items-center gap-2.5 text-muted-foreground"><span className={cn('h-2.5 w-2.5 rounded-full', HUE[cycleHue(i)].bar)} aria-hidden />{r.label}</dt><dd className="font-semibold tabular-nums">{num(r.value)}</dd>
                   </div>
                 ))}
               </dl>

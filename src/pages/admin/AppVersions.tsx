@@ -39,9 +39,9 @@ export default function AppVersions() {
       <PageHeader title="App versions" icon="PhoneAndroid" description="Which app version people use, and which signing keys are our genuine app."
         actions={<Button variant="tonal" icon="Add" onClick={() => setMarking({ sha256: '', note: '' })}>Add a key</Button>} />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <StatCard label="People reporting" value={data?.reportingUsers} icon="Smartphone" loading={isLoading} hint={data ? `of ${num(data.totalUsers)} accounts` : undefined} />
-        <StatCard label="On the newest version" value={latest?.users} icon="TrendingUp" tone="positive" loading={isLoading} hint={latest ? `Version ${latest.appVersion}` : undefined} />
-        <StatCard label="Active this week" value={data?.versions.reduce((a, v) => a + v.activeWeek, 0)} icon="Timeline" tone="neutral" loading={isLoading} />
+        <StatCard label="People reporting" value={data?.reportingUsers} icon="Smartphone" tone="sky" loading={isLoading} hint={data ? `of ${num(data.totalUsers)} accounts` : undefined} />
+        <StatCard label="On the newest version" value={latest?.users} icon="TrendingUp" tone="emerald" loading={isLoading} hint={latest ? `Version ${latest.appVersion}` : undefined} />
+        <StatCard label="Active this week" value={data?.versions.reduce((a, v) => a + v.activeWeek, 0)} icon="Timeline" tone="violet" loading={isLoading} />
       </div>
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>

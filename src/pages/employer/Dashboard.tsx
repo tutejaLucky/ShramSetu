@@ -49,10 +49,10 @@ export default function EmployerDashboard() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Live jobs" value={s?.activeJobs} icon="Work" tone="positive" loading={!s} to="/jobs" />
-        <StatCard label="Applicants" value={s?.totalApplicants} icon="HowToReg" loading={!s} to="/applicants" />
-        <StatCard label="Shortlisted" value={s?.shortlisted} icon="Star" tone="warning" loading={!s} hint={s ? `${num(s.interviewsScheduled)} interviews set` : undefined} />
-        <StatCard label="Hired" value={s?.hired} icon="Handshake" tone="positive" loading={!s} />
+        <StatCard label="Live jobs" value={s?.activeJobs} icon="Work" tone="emerald" loading={!s} to="/jobs" />
+        <StatCard label="Applicants" value={s?.totalApplicants} icon="HowToReg" tone="blue" loading={!s} to="/applicants" />
+        <StatCard label="Shortlisted" value={s?.shortlisted} icon="Star" tone="amber" loading={!s} hint={s ? `${num(s.interviewsScheduled)} interviews set` : undefined} />
+        <StatCard label="Hired" value={s?.hired} icon="Handshake" tone="violet" loading={!s} />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-5">

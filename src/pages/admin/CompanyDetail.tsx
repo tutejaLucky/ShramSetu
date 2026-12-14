@@ -60,10 +60,10 @@ export default function CompanyDetail() {
       </Card>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Live jobs" value={c.activeJobs} icon="Work" tone="positive" />
-        <StatCard label="Applicants" value={c.applicants} icon="HowToReg" />
-        <StatCard label="Branches" value={c.branchCount} icon="Store" tone="neutral" />
-        <StatCard label="Team" value={c.memberCount} icon="Groups" tone="neutral" hint={c.pendingInvites ? `${c.pendingInvites} not logged in yet` : undefined} />
+        <StatCard label="Live jobs" value={c.activeJobs} icon="Work" tone="emerald" />
+        <StatCard label="Applicants" value={c.applicants} icon="HowToReg" tone="blue" />
+        <StatCard label="Branches" value={c.branchCount} icon="Store" tone="orange" />
+        <StatCard label="Team" value={c.memberCount} icon="Groups" tone="violet" hint={c.pendingInvites ? `${c.pendingInvites} not logged in yet` : undefined} />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">

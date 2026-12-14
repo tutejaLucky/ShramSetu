@@ -13,6 +13,8 @@ interface AuthValue {
   sendEmailCode: (email: string) => Promise<void>;
   signInWithEmailCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Puts the saved profile in place, so the header and the rest of the panel update at once. */
+  updateUser: (u: User) => void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -84,6 +86,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async signOut() {
       try { await api('/auth/logout', { method: 'POST', body: { refreshToken: tokens.refreshToken() } }); } catch { /* signed out locally anyway */ }
       reset();
+    },
+    updateUser(u) {
+      setUser((prev) => (prev ? { ...prev, ...u, role: prev.role } : prev));
     },
   }), [status, user, finish, reset]);
 

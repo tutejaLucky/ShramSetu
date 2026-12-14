@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 
 // Every page is loaded only when it is opened, so the first load stays small.
 const Login = lazy(() => import('@/pages/Login'));
+const Profile = lazy(() => import('@/pages/Profile'));
 const AdminDashboard = lazy(() => import('@/pages/admin/Dashboard'));
 const JobReview = lazy(() => import('@/pages/admin/JobReview'));
 const AllJobs = lazy(() => import('@/pages/admin/AllJobs'));
@@ -56,6 +57,7 @@ function AdminRoutes() {
       <Route path="broadcasts" element={<Broadcasts />} />
       <Route path="crash-reports" element={<CrashReports />} />
       <Route path="app-versions" element={<AppVersions />} />
+      <Route path="profile" element={<Profile />} />
       <Route path="login" element={<Navigate to="/" replace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
@@ -73,6 +75,7 @@ function EmployerRoutes() {
       <Route path="company" element={<CompanyProfile />} />
       <Route path="branches" element={<Branches />} />
       <Route path="team" element={<TeamPage />} />
+      <Route path="profile" element={<Profile />} />
       <Route path="login" element={<Navigate to="/" replace />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
