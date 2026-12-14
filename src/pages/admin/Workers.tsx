@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { Icon } from '@/components/icons';
 import { PageHeader } from '@/components/page';
 import { Card, CardBody } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -25,14 +27,15 @@ export default function Workers() {
   const [skills, setSkills] = useState<string[]>([]);
   const [cities, setCities] = useState<string[]>([]);
   const [verified, setVerified] = useState('');
+  const [source, setSource] = useState('');
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<WorkerRow | null>(null);
   const [showAll, setShowAll] = useState(false);
 
   const summary = useQuery({ queryKey: ['admin', 'workers', 'summary'], queryFn: () => get<{ total: number; skills: NameCount[]; cities: NameCount[] }>('/admin/workers/summary') });
   const list = useQuery({
-    queryKey: ['admin', 'workers', 'list', skills, cities, verified, q],
-    queryFn: ({ signal }) => get<{ total: number; items: WorkerRow[] }>('/admin/workers', { skills, cities, verified, q }, signal),
+    queryKey: ['admin', 'workers', 'list', skills, cities, verified, source, q],
+    queryFn: ({ signal }) => get<{ total: number; items: WorkerRow[] }>('/admin/workers', { skills, cities, verified, source, q }, signal),
     placeholderData: keepPreviousData,
   });
 
@@ -43,7 +46,7 @@ export default function Workers() {
         <div className="flex items-center gap-3">
           <Avatar name={w.name} size={36} />
           <div className="min-w-0">
-            <p className="flex items-center gap-1.5 font-semibold">{w.name || 'No name'}{w.isBlocked && <Badge tone="negative">Blocked</Badge>}</p>
+            <p className="flex items-center gap-1.5 font-semibold">{w.name || 'No name'}{w.isBlocked && <Badge tone="negative">Blocked</Badge>}{w.isUploaded && <Badge tone="outline">Uploaded</Badge>}</p>
             <p className="text-xs text-muted-foreground">{w.phone || '—'}</p>
           </div>
         </div>
@@ -63,13 +66,14 @@ export default function Workers() {
     { key: 'ver', header: 'ID', cell: (w) => (w.isVerified ? <Badge tone="primary">Verified</Badge> : <span className="text-xs text-muted-foreground">Not verified</span>) },
   ], []);
 
-  const filtered = skills.length || cities.length || verified || q;
+  const filtered = skills.length || cities.length || verified || source || q;
   const skillOpts = summary.data?.skills.slice(0, showAll ? 60 : 14).map((s) => ({ name: s.name, count: s.workers })) ?? [];
 
   return (
     <>
       <PageHeader title="Workers" icon="Engineering"
-        description={summary.data ? `${num(summary.data.total)} workers. Filter by skill and city to find the right people.` : 'Find workers by skill and city.'} />
+        description={summary.data ? `${num(summary.data.total)} workers. Filter by skill and city to find the right people.` : 'Find workers by skill and city.'}
+        actions={<Button asChild><Link to="/workers/upload"><Icon name="CloudUpload" size={18} />Upload from Excel</Link></Button>} />
 
       <Card className="mb-5">
         <CardBody className="space-y-4 pt-5">
@@ -99,9 +103,12 @@ export default function Workers() {
           <Select value={verified} onChange={(e) => setVerified(e.target.value)} aria-label="ID verification" className="sm:w-48">
             <option value="">Any ID status</option><option value="true">ID verified</option><option value="false">Not verified</option>
           </Select>
+          <Select value={source} onChange={(e) => setSource(e.target.value)} aria-label="How they joined" className="sm:w-48">
+            <option value="">Joined any way</option><option value="app">Signed up in the app</option><option value="uploaded">Uploaded by admin</option>
+          </Select>
           <div className="flex-1" />
           {list.data && <p className="text-sm text-muted-foreground">{num(list.data.total)} found{list.data.total > 200 ? ' (showing newest 200)' : ''}</p>}
-          {filtered && <Button variant="ghost" size="sm" icon="RestartAlt" onClick={() => { setSkills([]); setCities([]); setVerified(''); setQ(''); }}>Clear filters</Button>}
+          {filtered && <Button variant="ghost" size="sm" icon="RestartAlt" onClick={() => { setSkills([]); setCities([]); setVerified(''); setSource(''); setQ(''); }}>Clear filters</Button>}
         </div>
         {list.isError ? <ErrorState error={list.error} onRetry={() => list.refetch()} /> : (
           <DataTable rows={list.data?.items} columns={columns} rowKey={(w) => w.id} loading={list.isLoading} onRowClick={setOpen}

@@ -13,6 +13,7 @@ const AdminDashboard = lazy(() => import('@/pages/admin/Dashboard'));
 const JobReview = lazy(() => import('@/pages/admin/JobReview'));
 const AllJobs = lazy(() => import('@/pages/admin/AllJobs'));
 const Workers = lazy(() => import('@/pages/admin/Workers'));
+const UploadWorkers = lazy(() => import('@/pages/admin/UploadWorkers'));
 const Users = lazy(() => import('@/pages/admin/Users'));
 const Verifications = lazy(() => import('@/pages/admin/Verifications'));
 const Complaints = lazy(() => import('@/pages/admin/Complaints'));
@@ -45,6 +46,7 @@ function AdminRoutes() {
       <Route path="jobs" element={<AllJobs />} />
       <Route path="categories" element={<Categories />} />
       <Route path="workers" element={<Workers />} />
+      <Route path="workers/upload" element={<UploadWorkers />} />
       <Route path="users" element={<Users />} />
       <Route path="verifications" element={<Verifications />} />
       <Route path="companies" element={<Companies />} />

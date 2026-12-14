@@ -34,7 +34,7 @@ export interface AdminUser {
 
 export interface WorkerRow {
   id: string; name: string; phone: string | null; city: string; skills: string[]; availability: string;
-  isVerified: boolean; isBlocked: boolean;
+  isVerified: boolean; isBlocked: boolean; isUploaded?: boolean;
 }
 
 export interface NameCount { name: string; workers: number }
