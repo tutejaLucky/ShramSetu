@@ -10,7 +10,8 @@ LocationOn Place CalendarMonth Schedule Email Call CurrencyRupee Inbox TaskAlt H
 Image CloudUpload Download OpenInNew FilterList ArrowUpward ArrowDownward TrendingUp Info WarningAmber ErrorOutline CheckCircle Cancel
 Undo ContentCopy Link Videocam Star Assessment Receipt Article HelpOutline Shield Key Password Smartphone Tune Event AccountTree
 Description School Apps Login Bolt LocalFireDepartment Storefront Map Insights Timeline Handshake RestartAlt Save Archive Unarchive
-SupportAgent Feedback Sync Public`.split(/\s+/).filter(Boolean);
+SupportAgent Feedback Sync Public LocalShipping ElectricalServices Plumbing Security CleaningServices DeliveryDining Restaurant
+Construction Factory Carpenter FormatPaint Whatshot ContentCut Warehouse BusinessCenter Agriculture DragIndicator`.split(/\s+/).filter(Boolean);
 
 const out = [];
 for (const n of NAMES) {

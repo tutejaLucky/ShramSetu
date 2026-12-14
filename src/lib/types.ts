@@ -65,14 +65,16 @@ export interface Branch {
   memberCount?: number; activeJobs?: number;
 }
 
+export type TeamRole = 'owner' | 'branch_manager' | 'recruiter';
+
 export interface TeamMember {
   id: string; userId: string; name: string; phone: string | null; email: string | null;
-  role: 'owner' | 'branch_manager' | 'recruiter'; branchId: string | null; branchName: string | null;
+  role: TeamRole; roleLabel: string; branchId: string | null; branchName: string | null;
 }
 
 export interface TeamInvite {
-  id: string; fullName: string; phone: string | null; email: string | null;
-  role: 'owner' | 'branch_manager' | 'recruiter'; branchId: string | null; branchName: string | null; status: string;
+  id: string; name: string; phone: string | null; email: string | null;
+  role: TeamRole; roleLabel: string; branchId: string | null; branchName: string | null;
 }
 
 export interface Team { members: TeamMember[]; invites: TeamInvite[] }
@@ -98,3 +100,5 @@ export interface WorkerProfile {
     startYear: number; startMonth: number; endYear: number | null; endMonth: number | null; description: string }[];
   education: { qualification: string; institution: string; year: number | null }[];
 }
+
+export interface MyCompany extends Company { myRole: TeamRole; myBranchId: string | null; myBranchName: string | null }

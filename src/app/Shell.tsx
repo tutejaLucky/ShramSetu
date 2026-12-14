@@ -11,6 +11,7 @@ import { TopProgress } from '@/components/states';
 import { PageSkeleton } from './PageSkeleton';
 import { get } from '@/lib/api';
 import type { AdminStats } from '@/lib/types';
+import { useMyCompany } from './useMyCompany';
 import { cn } from '@/lib/utils';
 
 function Brand() {
@@ -33,6 +34,11 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     queryKey: ['admin', 'stats'], queryFn: () => get<AdminStats>('/admin/stats'),
     enabled: role === 'admin', refetchInterval: 60_000,
   });
+  const mine = useMyCompany(role === 'company');
+  const hidden = (to: string) => role === 'company' && (
+    (mine.notRegistered && to !== '/' && to !== '/company') ||
+    (!mine.isOwner && (to === '/branches' || (to === '/company' && !mine.notRegistered))) ||
+    (!mine.canManageTeam && to === '/team'));
   const badge = (b: NavItem['badge']) =>
     !b || !stats ? 0 : b === 'pendingJobs' ? stats.pendingJobApprovals : b === 'pendingVerifications' ? stats.pendingVerifications : stats.openComplaints;
 
@@ -42,7 +48,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <div key={g.title ?? i}>
           {g.title && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/80">{g.title}</p>}
           <ul className="space-y-0.5">
-            {g.items.map((it) => {
+            {g.items.filter((it) => !hidden(it.to)).map((it) => {
               const n = badge(it.badge);
               return (
                 <li key={it.to}>
