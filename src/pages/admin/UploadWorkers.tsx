@@ -28,6 +28,7 @@ interface Result { row: number; name: string; phone: string; status: Status; mes
 interface Response { dryRun: boolean; summary: { total: number; ready: number; created: number; exists: number; errors: number }; rows: Result[] }
 
 const MAX = 1000;
+const workers = (n: number) => `${num(n)} worker${n === 1 ? '' : 's'}`;
 const STATUS: Record<Status, { label: string; tone: Tone }> = {
   ok: { label: 'Ready', tone: 'positive' }, created: { label: 'Added', tone: 'primary' }, exists: { label: 'Already registered', tone: 'warning' }, error: { label: 'Fix this', tone: 'negative' },
 };
@@ -47,12 +48,16 @@ async function readRows(file: File): Promise<{ rows: Row[]; missing: string[] }>
   try { sheet = await readXlsxFile(file); } catch {
     throw new Error('Could not read this file. Open it in Excel, save it as .xlsx, and try again.');
   }
-  const header = ((sheet[0] ?? []) as unknown[]).map((h) => String(h ?? '').toLowerCase());
+  // The headings may sit below a title band (the template has the logo on top), so look for them in the first rows.
+  const lower = (r: unknown[]) => r.map((h) => String(h ?? '').toLowerCase());
+  let at = sheet.slice(0, 15).findIndex((r) => { const h = lower(r as unknown[]); return h.some((x) => /name/.test(x)) && h.some((x) => /mobile|phone|contact/.test(x)); });
+  if (at < 0) at = 0;
+  const header = lower((sheet[at] ?? []) as unknown[]);
   const index = Object.fromEntries(FIELDS.map(([f, re]) => [f, header.findIndex((h) => re.test(h))])) as Record<Field, number>;
   const missing = (['fullName', 'phone', 'city'] as Field[]).filter((f) => index[f] < 0);
   const rows: Row[] = [];
-  sheet.slice(1).forEach((cells, i) => {
-    const r: Row = { row: i + 2 };
+  sheet.slice(at + 1).forEach((cells, i) => {
+    const r: Row = { row: at + i + 2 }; // the row number people see in Excel
     for (const [f] of FIELDS) if (index[f] >= 0) r[f] = text((cells as unknown[])[index[f]], f);
     if (!FIELDS.some(([f]) => r[f])) return; // blank line
     if (r.fullName === 'Ramesh Kumar' && r.phone === '9876543210') return; // the template's example row
@@ -96,7 +101,7 @@ export default function UploadWorkers() {
       setBusy('reading');
       const { rows, missing } = await readRows(f);
       if (missing.length) throw new Error(`These columns are missing: ${missing.map((m) => ({ fullName: 'Full name', phone: 'Mobile number', city: 'City' }[m as 'fullName'])).join(', ')}. Use the template.`);
-      if (!rows.length) throw new Error('The file has no workers. Add them from row 2.');
+      if (!rows.length) throw new Error('The file has no workers. Add them below the headings.');
       if (rows.length > MAX) throw new Error(`The file has ${num(rows.length)} rows. Upload at most ${MAX} at a time.`);
       setSource(rows);
       setBusy('checking');
@@ -112,7 +117,7 @@ export default function UploadWorkers() {
     try {
       const out = await post<Response>('/admin/workers/import', { dryRun: false, rows: source });
       setRes(out); setFilter('all');
-      toast.success(`${num(out.summary.created)} workers added.`);
+      toast.success(`${workers(out.summary.created)} added.`);
       qc.invalidateQueries({ queryKey: ['admin'] });
     } catch (e) { toast.error(errorText(e)); } finally { setBusy(''); }
   };
@@ -139,7 +144,7 @@ export default function UploadWorkers() {
       {/* Steps */}
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         {[
-          { n: 1, title: 'Download the template', text: 'Fill one worker per row. Name, mobile and city are required.', icon: 'Download' as const,
+          { n: 1, title: 'Download the template', text: 'Fill one worker per row below the headings. Name, mobile and city are required.', icon: 'Download' as const,
             action: <Button asChild variant="tonal" size="sm"><a href="/worker-upload-template.xlsx" download><Icon name="Download" size={16} />Template (.xlsx)</a></Button> },
           { n: 2, title: 'Choose the file', text: 'We check every row first. Nothing is saved yet.', icon: 'CloudUpload' as const },
           { n: 3, title: 'Add the workers', text: 'Only rows marked Ready are added. Fix the rest and upload them again.', icon: 'TaskAlt' as const },
@@ -186,7 +191,7 @@ export default function UploadWorkers() {
                 <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl', done ? 'bg-primary text-primary-foreground' : 'bg-primary-soft text-primary')}>
                   <Icon name={done ? 'TaskAlt' : 'Description'} size={26} /></span>
                 <div className="min-w-0">
-                  <p className="break-all font-semibold">{done ? `${num(s!.created)} workers added` : file?.name}</p>
+                  <p className="break-all font-semibold">{done ? `${workers(s!.created)} added` : file?.name}</p>
                   <p className="text-sm text-muted-foreground">{done ? 'They can now log in with their mobile number.' : `${num(s!.total)} rows checked`}</p>
                 </div>
               </div>
@@ -199,7 +204,7 @@ export default function UploadWorkers() {
               <div className="flex flex-wrap gap-2 sm:ml-auto">
                 {(s!.errors > 0 || s!.exists > 0) && <Button variant="outline" icon="Download" onClick={() => downloadProblems(res.rows, source)}>Rows to fix (.csv)</Button>}
                 <Button variant="ghost" icon="RestartAlt" onClick={reset} disabled={busy === 'importing'}>{done ? 'Upload another file' : 'Choose another file'}</Button>
-                {!done && <Button icon="PersonAdd" disabled={!s!.ready} loading={busy === 'importing'} onClick={() => setConfirm(true)}>Add {num(s!.ready)} workers</Button>}
+                {!done && <Button icon="PersonAdd" disabled={!s!.ready} loading={busy === 'importing'} onClick={() => setConfirm(true)}>Add {workers(s!.ready)}</Button>}
                 {done && <Button asChild><Link to="/workers"><Icon name="Engineering" size={18} />See workers</Link></Button>}
               </div>
             </div>
@@ -219,7 +224,7 @@ export default function UploadWorkers() {
         </>
       )}
 
-      <Confirm open={confirm} onOpenChange={setConfirm} icon="PersonAdd" title={`Add ${num(s?.ready ?? 0)} workers?`}
+      <Confirm open={confirm} onOpenChange={setConfirm} icon="PersonAdd" title={`Add ${workers(s?.ready ?? 0)}?`}
         body={<>Their accounts are created now. Each person can log in to the app with their mobile number.{(s?.errors ?? 0) + (s?.exists ?? 0) > 0 && <> The other {num((s?.errors ?? 0) + (s?.exists ?? 0))} rows are skipped.</>}</>}
         confirmLabel="Add workers" onConfirm={runImport} />
     </>

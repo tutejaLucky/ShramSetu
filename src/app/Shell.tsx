@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 function Brand() {
   return (
     <div className="flex items-center gap-2.5 px-2">
-      <img src="/brand-mark.svg" alt="" width="34" height="23" />
+      <img src="/brand-art-96.png" alt="" width="40" height="40" className="rounded-xl border bg-white" />
       <div className="leading-tight">
         <p className="text-[15px] font-bold tracking-tight">Shram Setu</p>
         <p className="text-[11px] font-medium text-muted-foreground">श्रम सेतु · Panel</p>
@@ -109,7 +109,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-card/85 px-4 backdrop-blur-md sm:px-6">
         <button onClick={() => setOpen(true)} className="-ml-1 rounded-full p-2 hover:bg-accent lg:hidden" aria-label="Open menu"><Icon name="Menu" /></button>
-        <div className="lg:hidden"><img src="/brand-mark.svg" alt="Shram Setu" width="30" height="21" /></div>
+        <div className="flex items-center gap-2 lg:hidden"><img src="/brand-art-96.png" alt="" width="32" height="32" className="rounded-lg border bg-white" /><span className="font-bold">Shram Setu</span></div>
         <div className="flex-1" />
         <Menu label="Account" items={[{ label: 'Sign out', icon: 'Logout', onSelect: () => setConfirmOut(true), danger: true }]}
           trigger={
