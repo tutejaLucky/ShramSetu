@@ -63,5 +63,5 @@ export function passwordErrors(p: { current: string; next: string; confirm: stri
 
 /** Sets a first password, or changes it (then the current one is needed). */
 export function changePassword(p: { current: string; next: string }, hasPassword: boolean) {
-  return post('/auth/password/change', hasPassword ? { currentPassword: p.current, newPassword: p.next } : { newPassword: p.next });
+  return post('/auth/password/set', hasPassword ? { currentPassword: p.current, newPassword: p.next } : { newPassword: p.next });
 }
