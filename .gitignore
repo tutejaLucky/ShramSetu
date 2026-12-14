@@ -23,5 +23,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-# Vercel project link (made by: npx vercel link)
-.vercel
